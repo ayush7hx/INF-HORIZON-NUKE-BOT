@@ -261,15 +261,22 @@ class BotLogs(Cog):
         if not self._is_owner(ctx.author.id):
             return await ctx.reply("❌ Owner only command hai yeh.")
 
-        embeds = []
-        for category, cmd_list in CUSTOM_COMMANDS:
-            embed = discord.Embed(title=f"📋 {category}", color=0xe03030)
-            lines = "\n".join(f"`{cmd:<22}` {desc}" for cmd, desc in cmd_list)
-            embed.description = lines
-            embeds.append(embed)
+        # Split into 2 embeds to avoid Discord 6000-char limit
+        half = len(CUSTOM_COMMANDS) // 2
+        chunks = [CUSTOM_COMMANDS[:half], CUSTOM_COMMANDS[half:]]
 
-        # Send all embeds
-        for embed in embeds:
+        for i, chunk in enumerate(chunks):
+            embed = discord.Embed(
+                title="⚡ DARK INFINITE — Custom Commands" + (f" (Part {i+1})" if i > 0 else ""),
+                color=0xe03030,
+                timestamp=datetime.datetime.utcnow()
+            )
+            embed.set_footer(text=f"Sirf owners ke liye • Part {i+1}/{len(chunks)}")
+
+            for category, cmd_list in chunk:
+                lines = "\n".join(f"`{cmd:<24}` {desc}" for cmd, desc in cmd_list)
+                embed.add_field(name=category, value=lines, inline=False)
+
             await ctx.send(embed=embed)
 
     # ── >setlogs / >removelogs / >logstatus ──────────────────────────────────
