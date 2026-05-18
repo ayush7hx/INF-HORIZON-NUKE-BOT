@@ -1284,6 +1284,27 @@ let dmTimer = null;
 let pwaPrompt = null;
 let currentPage = 'dashboard';
 
+/* ── Read tracking (persisted in localStorage) ── */
+function getReadState(){
+  try{ return JSON.parse(localStorage.getItem('dm_read')||'{}'); }
+  catch(e){ return {}; }
+}
+function markRead(uid, msgCount){
+  const s = getReadState();
+  s[uid] = msgCount;
+  try{ localStorage.setItem('dm_read', JSON.stringify(s)); }catch(e){}
+}
+function countUnread(data){
+  const s = getReadState();
+  let unread = 0;
+  Object.keys(data||{}).forEach(uid=>{
+    const msgs = (data[uid].messages||[]).length;
+    const seen = s[uid]||0;
+    if(msgs > seen) unread++;
+  });
+  return unread;
+}
+
 /* ══════════════════════════════════════════════════
    NAVIGATION
 ══════════════════════════════════════════════════ */
@@ -1525,22 +1546,30 @@ async function loadDMs(){
     const r = await fetch('/api/dms');
     const d = await r.json();
     rawDms = d;
-    renderDmList(d);
+
+    // If a chat is open, auto-mark it as read when new messages arrive
     if(activeDmUid && d[activeDmUid]){
-      renderMessages(d[activeDmUid].messages||[]);
+      const msgs = d[activeDmUid].messages||[];
+      markRead(activeDmUid, msgs.length);
+      renderMessages(msgs);
     }
-    const count = Object.keys(d).length;
+
+    renderDmList(d);
+
+    const total = Object.keys(d).length;
+    const unread = countUnread(d);
     const badge = document.getElementById('dmBadge');
     const bnb = document.getElementById('bnDmBadge');
-    if(count>0){
-      badge.textContent=count; badge.style.display='';
-      bnb.textContent=count; bnb.style.display='';
-      animNum('statDMs', count);
+
+    if(unread > 0){
+      badge.textContent = unread; badge.style.display = '';
+      bnb.textContent = unread;   bnb.style.display = '';
     } else {
-      badge.style.display='none';
-      bnb.style.display='none';
-      animNum('statDMs', 0);
+      badge.style.display = 'none';
+      bnb.style.display  = 'none';
     }
+
+    animNum('statDMs', total);
   }catch(e){}
   dmTimer = setTimeout(loadDMs, 3000);
 }
@@ -1556,6 +1585,7 @@ function renderDmList(data){
     </div>`;
     return;
   }
+  const readState = getReadState();
   el.innerHTML = keys.map(uid=>{
     const conv = data[uid]||{};
     const u = conv.user||{};
@@ -1568,14 +1598,18 @@ function renderDmList(data){
       ? (last.content.length>32 ? last.content.slice(0,32)+'…' : last.content)
       : 'No messages';
     const active = uid===activeDmUid?' active':'';
+    const isUnread = msgs.length > (readState[uid]||0);
+    const unreadDot = isUnread ? `<div class="dm-unread"></div>` : '';
+    const nameStyle = isUnread ? ' style="color:#fff;font-weight:800"' : '';
     return `<div class="dm-item${active}" onclick="openDmChat('${esc(uid)}')">
       <div class="dm-av">${av}</div>
       <div class="dm-item-info">
-        <div class="dm-uname">${esc(u.username||uid)}</div>
+        <div class="dm-uname"${nameStyle}>${esc(u.username||uid)}</div>
         <div class="dm-preview">${esc(preview)}</div>
       </div>
       <div class="dm-meta">
         <div class="dm-time">${esc(last.time||'')}</div>
+        ${unreadDot}
       </div>
     </div>`;
   }).join('');
@@ -1598,6 +1632,22 @@ function openDmChat(uid){
   activeDmUid = uid;
   const conv = rawDms[uid]||{};
   const u = conv.user||{};
+  const msgs = conv.messages||[];
+
+  // Mark as read immediately
+  markRead(uid, msgs.length);
+
+  // Recount and update badges right away
+  const unread = countUnread(rawDms);
+  const badge = document.getElementById('dmBadge');
+  const bnb = document.getElementById('bnDmBadge');
+  if(unread > 0){
+    badge.textContent = unread; badge.style.display = '';
+    bnb.textContent = unread;   bnb.style.display = '';
+  } else {
+    badge.style.display = 'none';
+    bnb.style.display  = 'none';
+  }
 
   document.getElementById('dmEmptyState').style.display='none';
   document.getElementById('dmChatView').classList.add('show');
