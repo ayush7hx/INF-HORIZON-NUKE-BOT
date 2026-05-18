@@ -1291,25 +1291,28 @@ let pwaPrompt = null;
 let currentPage = 'dashboard';
 
 /* ── Read tracking (persisted in localStorage) ── */
-function getReadState(){
-  try{ return JSON.parse(localStorage.getItem('dm_read')||'{}'); }
-  catch(e){ return {}; }
-}
+// Server-side read tracking — no localStorage dependency
+let _serverReadState = {};   // {uid: msg_count_seen} — synced from /api/dms response
+
 function markRead(uid, msgCount){
-  const s = getReadState();
-  s[uid] = msgCount;
-  try{ localStorage.setItem('dm_read', JSON.stringify(s)); }catch(e){}
+  _serverReadState[uid] = msgCount;
+  // Fire-and-forget POST to server
+  fetch('/api/mark-read', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({uid, count: msgCount})
+  }).catch(()=>{});
 }
 function countUnread(data){
-  const s = getReadState();
   let unread = 0;
   Object.keys(data||{}).forEach(uid=>{
     const msgs = (data[uid].messages||[]).length;
-    const seen = s[uid]||0;
+    const seen = _serverReadState[uid]||0;
     if(msgs > seen) unread++;
   });
   return unread;
 }
+function getReadState(){ return _serverReadState; }
 
 /* ══════════════════════════════════════════════════
    NAVIGATION
@@ -1560,7 +1563,18 @@ async function loadDMs(){
   clearTimeout(dmTimer);
   try{
     const r = await fetch('/api/dms');
-    const d = await r.json();
+    const resp = await r.json();
+
+    // New API: {conversations:{...}, read_state:{...}}
+    // Fallback: old API returned the conversations dict directly
+    const d   = resp.conversations ?? resp;
+    const rs  = resp.read_state    ?? {};
+
+    // Sync server read state (but don't overwrite entries the user just marked)
+    Object.keys(rs).forEach(uid => {
+      if(_serverReadState[uid] === undefined) _serverReadState[uid] = rs[uid];
+    });
+
     rawDms = d;
 
     // If a chat is open, auto-mark it as read when new messages arrive
@@ -1572,17 +1586,17 @@ async function loadDMs(){
 
     renderDmList(d);
 
-    const total = Object.keys(d).length;
+    const total  = Object.keys(d).length;
     const unread = countUnread(d);
-    const badge = document.getElementById('dmBadge');
-    const bnb = document.getElementById('bnDmBadge');
+    const badge  = document.getElementById('dmBadge');
+    const bnb    = document.getElementById('bnDmBadge');
 
     if(unread > 0){
       badge.textContent = unread; badge.style.display = '';
-      bnb.textContent = unread;   bnb.style.display = '';
+      bnb.textContent   = unread; bnb.style.display   = '';
     } else {
       badge.style.display = 'none';
-      bnb.style.display  = 'none';
+      bnb.style.display   = 'none';
     }
 
     animNum('statDMs', total);

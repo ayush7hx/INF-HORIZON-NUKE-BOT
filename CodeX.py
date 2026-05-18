@@ -165,12 +165,28 @@ def home():
 
 @app.route('/api/dms')
 def api_dms():
-    _dm_lock = globals().get('dm_lock')
-    _dm_store = globals().get('dm_store', {})
+    _dm_lock      = globals().get('dm_lock')
+    _dm_store     = globals().get('dm_store', {})
+    _read_state   = globals().get('dm_read_state', {})
     if _dm_lock:
         with _dm_lock:
-            return jsonify(dict(_dm_store))
-    return jsonify({})
+            data = dict(_dm_store)
+        # Attach read state so JS knows how many messages were seen per uid
+        return jsonify({'conversations': data, 'read_state': dict(_read_state)})
+    return jsonify({'conversations': {}, 'read_state': {}})
+
+@app.route('/api/mark-read', methods=['POST', 'OPTIONS'])
+def api_mark_read():
+    from flask import request
+    if request.method == 'OPTIONS':
+        return _FlaskResponse('', 204)
+    data      = request.get_json(force=True) or {}
+    uid       = str(data.get('uid', ''))
+    msg_count = int(data.get('count', 0))
+    if uid:
+        _read_state = globals().get('dm_read_state', {})
+        _read_state[uid] = msg_count
+    return jsonify({'ok': True})
 
 @app.route('/api/send-dm', methods=['POST', 'OPTIONS'])
 def api_send_dm():
@@ -614,8 +630,9 @@ _init_dm_db()
 
 # In-memory store (loaded from DB on start)
 # {user_id_str: {'user': {id,username,avatar}, 'messages': [{content,direction,time,username,avatar}]}}
-dm_store = {}
-dm_lock  = threading.Lock()
+dm_store      = {}
+dm_lock       = threading.Lock()
+dm_read_state = {}   # {uid: msg_count_seen}  — server-side read tracking
 
 
 def _load_dm_store_from_db():
