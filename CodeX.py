@@ -114,7 +114,54 @@ def add_headers(response):
 
 @app.route('/')
 def home():
-    return _FlaskResponse("DARK INFINITE Bot is running ✅", mimetype='text/plain')
+    from flask import render_template
+    return render_template('dashboard.html')
+
+@app.route('/api/dms')
+def api_dms():
+    _dm_lock = globals().get('dm_lock')
+    _dm_store = globals().get('dm_store', {})
+    if _dm_lock:
+        with _dm_lock:
+            return jsonify(dict(_dm_store))
+    return jsonify({})
+
+@app.route('/api/send-dm', methods=['POST', 'OPTIONS'])
+def api_send_dm():
+    from flask import request
+    if request.method == 'OPTIONS':
+        return _FlaskResponse('', 204)
+    data = request.get_json(force=True) or {}
+    user_id = data.get('user_id')
+    content = data.get('content', '').strip()
+    if not user_id or not content:
+        return jsonify({'ok': False, 'error': 'Missing user_id or content'})
+    c = globals().get('client')
+    if not c or not c.is_ready():
+        return jsonify({'ok': False, 'error': 'Bot not ready'})
+    import asyncio, threading
+    result = {'ok': False, 'error': 'Unknown'}
+    done = threading.Event()
+    async def _send():
+        try:
+            user = await c.fetch_user(int(user_id))
+            await user.send(content)
+            _dm_store = globals().get('dm_store', {})
+            _dm_lock = globals().get('dm_lock')
+            from datetime import datetime as _dt
+            bot_avatar = str(c.user.display_avatar.url) if c.user else None
+            msg = {'content': content, 'direction': 'sent', 'time': _dt.now().strftime('%H:%M'), 'username': str(c.user), 'avatar': bot_avatar}
+            if _dm_lock:
+                with _dm_lock:
+                    if str(user_id) in _dm_store:
+                        _dm_store[str(user_id)]['messages'].append(msg)
+            result['ok'] = True
+        except Exception as e:
+            result['error'] = str(e)
+        done.set()
+    asyncio.run_coroutine_threadsafe(_send(), c.loop)
+    done.wait(timeout=8)
+    return jsonify(result)
 
 @app.route('/api/stats')
 def api_stats():

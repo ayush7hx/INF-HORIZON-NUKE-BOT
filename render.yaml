@@ -3,8 +3,9 @@ services:
     name: dark-infinite-bot
     env: python
     plan: free
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install git+https://github.com/Rapptz/discord-ext-menus && pip install -r requirements.txt
     startCommand: python CodeX.py
+    healthCheckPath: /api/stats
     envVars:
       - key: TOKEN
         sync: false
@@ -12,3 +13,7 @@ services:
         sync: false
       - key: GOOGLE_API_KEY
         sync: false
+      - key: BOT_SOURCE
+        value: "Render ☁️"
+      - key: PORT
+        value: "5000"

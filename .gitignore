@@ -27,6 +27,9 @@ env/
 .local/
 .agents/
 .git.backup*/
+.replit
+replit.nix
+skills-lock.json
 
 # ── Secrets & tokens ─────────────────────────────────
 .env

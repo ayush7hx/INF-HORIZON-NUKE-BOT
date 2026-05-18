@@ -39,14 +39,24 @@ class zyrox(commands.AutoShardedBot):
                          owner_ids=OWNER_IDS,
                          allowed_mentions=discord.AllowedMentions(
                              everyone=False, replied_user=False, roles=False),
-                         sync_commands_debug=True,
-                         sync_commands=True,
                          shard_count=1)
+        self._processed_messages: set = set()
         self.status_index = 0
         self.status_list = [
             ">HELP | MADE BY AYUSH7HX",
             "DARK INFINITE ERA"
         ]
+
+    async def process_commands(self, message):
+        if message.author.bot:
+            return
+        mid = message.id
+        if mid in self._processed_messages:
+            return
+        self._processed_messages.add(mid)
+        if len(self._processed_messages) > 2000:
+            self._processed_messages = set(list(self._processed_messages)[-1000:])
+        await super().process_commands(message)
 
     async def setup_hook(self):
         await self.load_extensions()

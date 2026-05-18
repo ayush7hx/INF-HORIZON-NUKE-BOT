@@ -1,6 +1,6 @@
 discord.py>=2.3.2
 google-generativeai
-discord-ext-menus
+discord-ext-menus @ git+https://github.com/Rapptz/discord-ext-menus
 pytz
 aiofiles
 PyNaCl

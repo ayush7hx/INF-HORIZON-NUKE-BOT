@@ -1,11 +1,11 @@
 {
   "name": "DARK INFINITE Bot",
   "short_name": "DARK INF",
-  "description": "DARK INFINITE Discord Bot Control Panel",
+  "description": "DARK INFINITE Discord Bot Control Panel by AYUSH7HX",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080810",
-  "theme_color": "#e03030",
+  "background_color": "#07070e",
+  "theme_color": "#07070e",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -25,12 +25,16 @@
     {
       "name": "DM Inbox",
       "url": "/?page=dms",
+      "icons": [{"src": "/static/icon-192.png", "sizes": "192x192"}],
       "description": "Open DM Inbox"
     },
     {
       "name": "Dashboard",
       "url": "/",
+      "icons": [{"src": "/static/icon-192.png", "sizes": "192x192"}],
       "description": "Open Dashboard"
     }
-  ]
+  ],
+  "categories": ["utilities"],
+  "screenshots": []
 }
