@@ -1,40 +1,36 @@
 {
-  "name": "DARK INFINITE Bot",
+  "name": "DARK INFINITE — Control Panel",
   "short_name": "DARK INF",
   "description": "DARK INFINITE Discord Bot Control Panel by AYUSH7HX",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#07070e",
-  "theme_color": "#07070e",
+  "background_color": "#050508",
+  "theme_color": "#050508",
   "orientation": "portrait-primary",
   "icons": [
-    {
-      "src": "/static/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/static/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/static/icon-72.png",  "sizes": "72x72",   "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/icon-96.png",  "sizes": "96x96",   "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/icon-128.png", "sizes": "128x128", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/icon-144.png", "sizes": "144x144", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/icon-152.png", "sizes": "152x152", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/icon-384.png", "sizes": "384x384", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "shortcuts": [
     {
       "name": "DM Inbox",
+      "short_name": "DMs",
       "url": "/?page=dms",
-      "icons": [{"src": "/static/icon-192.png", "sizes": "192x192"}],
-      "description": "Open DM Inbox"
+      "icons": [{ "src": "/static/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Dashboard",
-      "url": "/",
-      "icons": [{"src": "/static/icon-192.png", "sizes": "192x192"}],
-      "description": "Open Dashboard"
+      "name": "Servers",
+      "short_name": "Servers",
+      "url": "/?page=servers",
+      "icons": [{ "src": "/static/icon-192.png", "sizes": "192x192" }]
     }
   ],
   "categories": ["utilities"],
-  "screenshots": []
+  "prefer_related_applications": false
 }

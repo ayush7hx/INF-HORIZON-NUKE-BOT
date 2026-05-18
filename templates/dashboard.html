@@ -2,1121 +2,1649 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>DARK INFINITE — Control Panel</title>
-<meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="DARK INFINITE Bot — Professional Control Panel">
+<meta name="theme-color" content="#050508">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DARK INF">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/static/icon-192.png">
-<link rel="icon" href="/static/favicon.ico">
+<link rel="icon" type="image/png" href="/static/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* ═══════════════════════════════════════════════════
+   RESET & VARIABLES
+═══════════════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#07070e;
-  --bg1:#0c0c17;
-  --bg2:#10101e;
-  --bg3:#141426;
-  --bg4:#1a1a30;
-  --border:rgba(255,255,255,0.06);
-  --border2:rgba(255,255,255,0.1);
-  --red:#ff2d2d;
-  --red2:#ff5555;
-  --red3:#c81c1c;
-  --red-glow:rgba(255,45,45,0.18);
-  --red-glow2:rgba(255,45,45,0.08);
-  --red-glow3:rgba(255,45,45,0.04);
-  --text:#f0f0f8;
-  --text2:#9898b8;
-  --text3:#44445a;
-  --green:#2ecc71;
-  --green2:rgba(46,204,113,0.15);
-  --blue:#5b8cff;
-  --purple:#9b6fff;
-  --gold:#f5a623;
+  --bg:        #050508;
+  --bg1:       #090910;
+  --bg2:       #0d0d18;
+  --bg3:       #12121f;
+  --bg4:       #181828;
+  --bg5:       #1e1e32;
+
+  --r:         #ff1533;
+  --r2:        #ff3d54;
+  --r3:        #c8001f;
+  --rg:        rgba(255,21,51,0.12);
+  --rg2:       rgba(255,21,51,0.07);
+  --rg3:       rgba(255,21,51,0.04);
+  --rs:        rgba(255,21,51,0.25);
+
+  --tx:        #f0f0fa;
+  --tx2:       #8888aa;
+  --tx3:       #3a3a55;
+  --tx4:       #22222e;
+
+  --green:     #00e676;
+  --gng:       rgba(0,230,118,0.12);
+  --blue:      #448aff;
+  --violet:    #7c4dff;
+  --gold:      #ffd740;
+
+  --bdr:       rgba(255,255,255,0.055);
+  --bdr2:      rgba(255,255,255,0.1);
+  --bdr-r:     rgba(255,21,51,0.2);
+
+  --radius:    18px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+
+  --f-display: 'Syne', sans-serif;
+  --f-body:    'DM Sans', sans-serif;
+
+  --shadow:    0 8px 32px rgba(0,0,0,0.6);
+  --shadow-r:  0 8px 32px rgba(255,21,51,0.2);
+
+  --sidebar-w: 248px;
+  --topbar-h:  58px;
+  --bn-h:      68px;
+
+  --ease:      cubic-bezier(0.4,0,0.2,1);
+  --spring:    cubic-bezier(0.34,1.56,0.64,1);
 }
 
-html,body{height:100%;overflow:hidden}
-body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+html{height:100%;scroll-behavior:smooth}
+body{
+  font-family:var(--f-body);
+  background:var(--bg);
+  color:var(--tx);
+  height:100%;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
 
-/* ─── SCROLLBAR ─── */
-::-webkit-scrollbar{width:4px;height:4px}
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:3px;height:3px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px}
-::-webkit-scrollbar-thumb:hover{background:rgba(255,45,45,0.4)}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--r)}
 
-/* ─── LAYOUT ─── */
-.app{display:flex;flex:1;overflow:hidden;position:relative}
+/* ═══════════════════════════════════════════════════
+   BACKGROUND EFFECTS
+═══════════════════════════════════════════════════ */
+.bg-mesh{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+}
+.bg-mesh::before{
+  content:'';position:absolute;
+  width:800px;height:800px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,21,51,0.055) 0%,transparent 65%);
+  top:-200px;left:-200px;
+  animation:driftA 20s ease-in-out infinite alternate;
+}
+.bg-mesh::after{
+  content:'';position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,77,255,0.04) 0%,transparent 65%);
+  bottom:-150px;right:-150px;
+  animation:driftB 25s ease-in-out infinite alternate;
+}
+@keyframes driftA{0%{transform:translate(0,0)}100%{transform:translate(60px,40px)}}
+@keyframes driftB{0%{transform:translate(0,0)}100%{transform:translate(-50px,-60px)}}
 
-/* ─── SIDEBAR ─── */
+.bg-noise{
+  position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+
+/* ═══════════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════════ */
+.app{
+  display:flex;flex:1;overflow:hidden;position:relative;z-index:2;
+}
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════ */
 .sidebar{
-  width:240px;min-width:240px;
-  background:var(--bg1);
-  border-right:1px solid var(--border);
+  width:var(--sidebar-w);
+  min-width:var(--sidebar-w);
+  background:rgba(9,9,16,0.9);
+  border-right:1px solid var(--bdr);
   display:flex;flex-direction:column;
   position:relative;overflow:hidden;
-  transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  backdrop-filter:blur(20px);
+  transition:transform 0.3s var(--ease);
   z-index:200;
 }
 .sidebar::before{
   content:'';position:absolute;
-  top:-100px;left:-100px;
-  width:300px;height:300px;
-  background:radial-gradient(circle,rgba(255,45,45,0.07) 0%,transparent 70%);
-  pointer-events:none
+  top:-120px;left:-80px;
+  width:280px;height:280px;
+  background:radial-gradient(circle,rgba(255,21,51,0.06) 0%,transparent 70%);
+  pointer-events:none;
 }
 
-/* Brand */
-.brand{padding:22px 18px 18px;border-bottom:1px solid var(--border);position:relative}
-.brand-inner{display:flex;align-items:center;gap:13px}
+/* ── Brand ── */
+.brand{
+  padding:24px 20px 20px;
+  border-bottom:1px solid var(--bdr);
+  position:relative;
+}
+.brand-inner{display:flex;align-items:center;gap:14px}
 .brand-av-wrap{position:relative;flex-shrink:0}
 .brand-av{
-  width:46px;height:46px;border-radius:14px;
+  width:48px;height:48px;border-radius:14px;
   object-fit:cover;
   border:2px solid transparent;
   background:linear-gradient(var(--bg1),var(--bg1)) padding-box,
-             linear-gradient(135deg,var(--red),var(--purple)) border-box;
+             linear-gradient(135deg,var(--r),var(--violet)) border-box;
+  transition:transform 0.3s var(--spring);
 }
+.brand-av:hover{transform:scale(1.05) rotate(-2deg)}
 .brand-av-fallback{
-  width:46px;height:46px;border-radius:14px;
-  background:var(--red-glow2);border:2px solid var(--red-glow);
-  display:flex;align-items:center;justify-content:center;font-size:22px;
+  width:48px;height:48px;border-radius:14px;
+  background:var(--rg);border:2px solid var(--bdr-r);
+  display:flex;align-items:center;justify-content:center;font-size:24px;
 }
-.brand-dot{
+.brand-pulse{
   position:absolute;bottom:-2px;right:-2px;
-  width:13px;height:13px;border-radius:50%;
+  width:14px;height:14px;border-radius:50%;
   background:var(--green);border:2.5px solid var(--bg1);
-  animation:statusPulse 2.5s infinite;
 }
-@keyframes statusPulse{0%,100%{box-shadow:0 0 0 0 rgba(46,204,113,0.5)}50%{box-shadow:0 0 0 5px rgba(46,204,113,0)}}
-.brand-info{min-width:0}
-.brand-name{font-size:13.5px;font-weight:800;color:#fff;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand-status{font-size:10px;color:var(--green);margin-top:3px;display:flex;align-items:center;gap:5px;font-weight:600}
+.brand-pulse::after{
+  content:'';position:absolute;inset:-3px;border-radius:50%;
+  border:2px solid var(--green);
+  animation:pulsering 2s ease-out infinite;
+}
+@keyframes pulsering{0%{transform:scale(1);opacity:0.6}100%{transform:scale(1.8);opacity:0}}
+.brand-text{min-width:0}
+.brand-name{
+  font-family:var(--f-display);
+  font-size:14px;font-weight:800;
+  color:#fff;letter-spacing:0.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.brand-status{
+  font-size:10px;font-weight:600;
+  color:var(--green);margin-top:3px;
+  display:flex;align-items:center;gap:5px;
+}
 
-/* Nav */
-.nav-section{padding:16px 10px 4px}
-.nav-label{font-size:9px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:2.5px;padding:0 8px;margin-bottom:6px}
+/* ── Nav ── */
+.nav{padding:16px 12px;flex:1;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-section-label{
+  font-size:9px;font-weight:700;
+  color:var(--tx3);text-transform:uppercase;letter-spacing:2.5px;
+  padding:0 8px;margin:12px 0 6px;
+}
+.nav-section-label:first-child{margin-top:0}
 .nav-item{
-  display:flex;align-items:center;gap:10px;
-  padding:10px 12px;border-radius:12px;
-  cursor:pointer;color:var(--text2);
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:14px;
+  cursor:pointer;color:var(--tx2);
   font-size:13px;font-weight:500;
-  transition:all 0.2s;
-  position:relative;margin-bottom:2px;
+  transition:all 0.2s var(--ease);
+  position:relative;
   user-select:none;
+  border:1px solid transparent;
 }
-.nav-item:hover{color:var(--text);background:var(--red-glow3)}
-.nav-item.active{color:#fff;background:var(--red-glow2)}
+.nav-item:hover{
+  color:var(--tx);
+  background:rgba(255,255,255,0.04);
+  border-color:var(--bdr);
+}
+.nav-item.active{
+  color:#fff;
+  background:var(--rg);
+  border-color:var(--bdr-r);
+}
 .nav-item.active::before{
-  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
-  height:55%;width:3px;background:var(--red);border-radius:0 3px 3px 0;
+  content:'';position:absolute;left:-1px;top:20%;bottom:20%;
+  width:3px;background:linear-gradient(to bottom,var(--r2),var(--r));
+  border-radius:0 3px 3px 0;
 }
-.nav-icon{font-size:16px;width:24px;text-align:center;flex-shrink:0;transition:transform 0.2s}
-.nav-item:hover .nav-icon{transform:scale(1.1)}
-.nav-text{flex:1}
+.nav-icon{
+  width:34px;height:34px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;
+  background:rgba(255,255,255,0.04);
+  transition:all 0.2s var(--ease);
+}
+.nav-item.active .nav-icon{
+  background:var(--rg);
+}
+.nav-item:hover .nav-icon{transform:scale(1.08)}
+.nav-label-text{flex:1;font-size:13px}
 .nav-badge{
-  background:var(--red);color:#fff;
+  background:var(--r);color:#fff;
   font-size:9px;font-weight:800;
-  min-width:18px;height:18px;border-radius:9px;
+  min-width:19px;height:19px;border-radius:10px;
   display:flex;align-items:center;justify-content:center;
   padding:0 5px;
-  animation:badgePop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 2px 8px var(--rs);
+  animation:badgepop 0.4s var(--spring);
 }
-@keyframes badgePop{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes badgepop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
 
+/* ── Sidebar Footer ── */
 .sidebar-footer{
-  margin-top:auto;padding:16px 18px;
-  border-top:1px solid var(--border);
+  padding:16px;
+  border-top:1px solid var(--bdr);
 }
-.footer-card{
-  background:var(--red-glow3);border:1px solid var(--red-glow2);
-  border-radius:12px;padding:12px 14px;
+.sf-card{
+  background:linear-gradient(135deg,rgba(255,21,51,0.08),rgba(124,77,255,0.08));
+  border:1px solid var(--bdr-r);
+  border-radius:var(--radius-sm);
+  padding:13px 14px;
 }
-.footer-title{font-size:11px;font-weight:700;color:var(--red2)}
-.footer-sub{font-size:10px;color:var(--text3);margin-top:3px;line-height:1.5}
+.sf-title{
+  font-family:var(--f-display);
+  font-size:11px;font-weight:700;
+  color:var(--r2);display:flex;align-items:center;gap:6px;
+}
+.sf-sub{font-size:10px;color:var(--tx3);margin-top:4px;line-height:1.5}
 
-/* ─── MAIN AREA ─── */
+/* ═══════════════════════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════════════════════ */
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
 
-/* Topbar */
+/* ── Topbar ── */
 .topbar{
-  height:56px;
-  background:var(--bg1);
-  border-bottom:1px solid var(--border);
+  height:var(--topbar-h);
+  background:rgba(9,9,16,0.85);
+  border-bottom:1px solid var(--bdr);
   display:flex;align-items:center;
-  padding:0 24px;gap:16px;
+  padding:0 28px;gap:14px;
   flex-shrink:0;
+  backdrop-filter:blur(20px);
+  position:relative;z-index:100;
 }
-.topbar-title{font-size:15px;font-weight:700;color:#fff;font-family:'Space Grotesk',sans-serif}
-.topbar-breadcrumb{font-size:11px;color:var(--text3)}
+.topbar-title{
+  font-family:var(--f-display);
+  font-size:15px;font-weight:700;color:#fff;
+}
+.topbar-crumb{font-size:11px;color:var(--tx3);margin-left:2px}
 .topbar-spacer{flex:1}
-.live-badge{
+.live-pill{
   display:flex;align-items:center;gap:7px;
-  background:rgba(46,204,113,0.1);
-  border:1px solid rgba(46,204,113,0.25);
+  background:var(--gng);border:1px solid rgba(0,230,118,0.2);
   color:var(--green);font-size:10px;font-weight:700;
-  padding:5px 13px;border-radius:20px;letter-spacing:0.8px;
+  padding:5px 14px;border-radius:99px;letter-spacing:0.8px;
+  font-family:var(--f-display);
 }
-.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:statusPulse 2s infinite}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulsedot 2s ease-in-out infinite}
+@keyframes pulsedot{0%,100%{opacity:1}50%{opacity:0.4}}
 
-/* Content */
+/* ── Content ── */
 .content{flex:1;overflow:hidden;display:flex;flex-direction:column}
 
-/* Sections */
-.section{display:none;flex:1;overflow-y:auto;padding:26px;flex-direction:column;gap:22px}
-.section.active{display:flex}
-.section-dms{display:none;flex:1;overflow:hidden}
-.section-dms.active{display:flex}
-
-/* ─── PAGE HEADER ─── */
-.page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.page-title-wrap{}
-.page-title{font-size:24px;font-weight:800;color:#fff;font-family:'Space Grotesk',sans-serif;line-height:1.1}
-.page-sub{font-size:12px;color:var(--text3);margin-top:5px}
-.page-action{
-  background:var(--red);color:#fff;border:none;cursor:pointer;
-  font-family:inherit;font-size:12px;font-weight:700;
-  padding:9px 18px;border-radius:10px;
-  transition:all 0.2s;white-space:nowrap;
-  box-shadow:0 4px 14px rgba(255,45,45,0.3);
+/* ── Pages ── */
+.page{
+  display:none;flex:1;overflow-y:auto;
+  padding:28px;
+  flex-direction:column;gap:24px;
+  animation:fadeUp 0.35s var(--ease) both;
 }
-.page-action:hover{background:var(--red2);transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,45,45,0.4)}
+.page.active{display:flex}
+.page-dm{display:none;flex:1;overflow:hidden}
+.page-dm.active{display:flex}
 
-/* ─── STATS ROW ─── */
-.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ═══════════════════════════════════════════════════
+   PAGE HEADER
+═══════════════════════════════════════════════════ */
+.page-hdr{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.page-hdr-left{}
+.page-title{
+  font-family:var(--f-display);
+  font-size:26px;font-weight:800;color:#fff;line-height:1;
+}
+.page-sub{font-size:12px;color:var(--tx3);margin-top:6px}
+.btn-primary{
+  background:linear-gradient(135deg,var(--r3),var(--r));
+  color:#fff;border:none;cursor:pointer;
+  font-family:var(--f-body);font-size:12px;font-weight:700;
+  padding:10px 20px;border-radius:var(--radius-xs);
+  transition:all 0.2s var(--ease);
+  box-shadow:0 4px 16px var(--rs);
+  letter-spacing:0.2px;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--rs)}
+.btn-primary:active{transform:scale(0.97)}
+
+/* ═══════════════════════════════════════════════════
+   STATS BENTO GRID
+═══════════════════════════════════════════════════ */
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
 .stat-card{
   background:var(--bg2);
-  border:1px solid var(--border);
-  border-radius:16px;padding:20px 20px 18px;
+  border:1px solid var(--bdr);
+  border-radius:var(--radius);
+  padding:22px;
   position:relative;overflow:hidden;
-  transition:all 0.25s;cursor:default;
+  transition:all 0.28s var(--ease);
+  cursor:default;
 }
+.stat-card:hover{
+  border-color:var(--bdr-r);
+  transform:translateY(-3px);
+  box-shadow:0 16px 40px rgba(0,0,0,0.5),0 0 0 1px var(--bdr-r);
+}
+.stat-card::before{
+  content:'';position:absolute;
+  top:-40px;right:-40px;
+  width:140px;height:140px;
+  border-radius:50%;
+  background:radial-gradient(circle,var(--rg) 0%,transparent 70%);
+  pointer-events:none;
+  transition:opacity 0.3s;
+  opacity:0;
+}
+.stat-card:hover::before{opacity:1}
 .stat-card::after{
   content:'';position:absolute;
   bottom:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,var(--red),transparent);
-  opacity:0;transition:opacity 0.25s;
+  background:linear-gradient(90deg,transparent,var(--r),transparent);
+  opacity:0;transition:opacity 0.3s;
 }
-.stat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
-.stat-card:hover::after{opacity:1}
-.stat-glow{
-  position:absolute;top:-30px;right:-30px;
-  width:100px;height:100px;
-  background:radial-gradient(circle,var(--red-glow) 0%,transparent 70%);
-  pointer-events:none;
+.stat-card:hover::after{opacity:0.6}
+.stat-top{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
 }
-.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.stat-icon-wrap{
-  width:40px;height:40px;border-radius:12px;
-  background:var(--red-glow2);
+.stat-icon{
+  width:44px;height:44px;border-radius:13px;
+  background:var(--rg2);
+  border:1px solid var(--bdr-r);
   display:flex;align-items:center;justify-content:center;
-  font-size:19px;
+  font-size:20px;
+  transition:transform 0.3s var(--spring);
 }
-.stat-badge{
-  font-size:9px;color:var(--green);font-weight:700;
-  background:var(--green2);padding:3px 8px;border-radius:20px;
-  border:1px solid rgba(46,204,113,0.2);
+.stat-card:hover .stat-icon{transform:scale(1.1) rotate(-5deg)}
+.stat-live{
+  font-size:8.5px;color:var(--green);font-weight:700;
+  background:var(--gng);border:1px solid rgba(0,230,118,0.2);
+  padding:3px 9px;border-radius:99px;letter-spacing:0.8px;
+  font-family:var(--f-display);
 }
 .stat-val{
-  font-size:34px;font-weight:900;color:#fff;
+  font-family:var(--f-display);
+  font-size:38px;font-weight:800;color:#fff;
   line-height:1;font-variant-numeric:tabular-nums;
-  font-family:'Space Grotesk',sans-serif;
 }
-.stat-val span{font-size:18px;color:var(--red2)}
-.stat-label{font-size:11px;color:var(--text3);margin-top:6px;font-weight:500}
+.stat-val-unit{font-size:18px;color:var(--r2)}
+.stat-label{font-size:11px;color:var(--tx3);margin-top:7px;font-weight:500}
 
-/* ─── BOT PROFILE CARD ─── */
-.bot-profile-card{
-  background:var(--bg2);border:1px solid var(--border);border-radius:16px;
-  padding:24px;display:flex;align-items:center;gap:22px;
+/* ═══════════════════════════════════════════════════
+   BOT PROFILE HERO CARD
+═══════════════════════════════════════════════════ */
+.hero-card{
+  background:var(--bg2);
+  border:1px solid var(--bdr);
+  border-radius:var(--radius);
+  padding:28px;
+  display:flex;align-items:center;gap:26px;
   position:relative;overflow:hidden;
 }
-.bot-profile-card::before{
-  content:'';position:absolute;top:-60px;right:-60px;
-  width:220px;height:220px;
-  background:radial-gradient(circle,var(--red-glow) 0%,transparent 70%);
+.hero-card::before{
+  content:'';position:absolute;
+  top:-80px;right:-80px;
+  width:300px;height:300px;
+  background:radial-gradient(circle,rgba(255,21,51,0.07) 0%,transparent 65%);
   pointer-events:none;
 }
-.bot-av-wrap{position:relative;flex-shrink:0}
-.bot-av{
-  width:76px;height:76px;border-radius:20px;object-fit:cover;
+.hero-card::after{
+  content:'';position:absolute;
+  bottom:-80px;left:-80px;
+  width:250px;height:250px;
+  background:radial-gradient(circle,rgba(124,77,255,0.05) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-av-wrap{position:relative;flex-shrink:0}
+.hero-av{
+  width:84px;height:84px;border-radius:22px;
+  object-fit:cover;
   border:3px solid transparent;
   background:linear-gradient(var(--bg2),var(--bg2)) padding-box,
-             linear-gradient(135deg,var(--red),var(--purple)) border-box;
+             linear-gradient(135deg,var(--r),var(--violet)) border-box;
+  transition:transform 0.3s var(--spring);
 }
-.bot-av-fallback{
-  width:76px;height:76px;border-radius:20px;
-  background:var(--red-glow2);display:flex;align-items:center;justify-content:center;font-size:36px;
-  border:3px solid var(--red-glow);
+.hero-av:hover{transform:scale(1.05) rotate(-2deg)}
+.hero-av-fallback{
+  width:84px;height:84px;border-radius:22px;
+  background:var(--rg);border:3px solid var(--bdr-r);
+  display:flex;align-items:center;justify-content:center;font-size:40px;
 }
-.bot-online-ring{
-  position:absolute;bottom:-3px;right:-3px;
-  width:22px;height:22px;border-radius:50%;
+.hero-online{
+  position:absolute;bottom:-2px;right:-2px;
+  width:24px;height:24px;border-radius:50%;
   background:var(--green);border:3px solid var(--bg2);
   display:flex;align-items:center;justify-content:center;
   font-size:10px;
 }
-.bot-info{}
-.bot-name{font-size:22px;font-weight:900;color:#fff;font-family:'Space Grotesk',sans-serif}
-.bot-tag{font-size:12px;color:var(--text3);margin-top:3px}
-.bot-tags{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
-.btag{
-  font-size:10px;padding:4px 12px;border-radius:20px;
-  font-weight:700;letter-spacing:0.3px;
+.hero-info{flex:1;min-width:0}
+.hero-name{
+  font-family:var(--f-display);
+  font-size:24px;font-weight:800;color:#fff;
 }
-.btag-red{background:var(--red-glow2);color:var(--red2);border:1px solid rgba(255,45,45,0.2)}
-.btag-green{background:var(--green2);color:var(--green);border:1px solid rgba(46,204,113,0.2)}
-.btag-blue{background:rgba(91,140,255,0.1);color:var(--blue);border:1px solid rgba(91,140,255,0.2)}
-.btag-purple{background:rgba(155,111,255,0.1);color:var(--purple);border:1px solid rgba(155,111,255,0.2)}
-.btag-gold{background:rgba(245,166,35,0.1);color:var(--gold);border:1px solid rgba(245,166,35,0.2)}
-.bot-info-right{margin-left:auto;text-align:right;flex-shrink:0}
-.latency-ring{
-  display:inline-flex;align-items:center;gap:6px;
-  background:var(--bg3);border:1px solid var(--border);
-  border-radius:10px;padding:6px 14px;font-size:11px;
+.hero-sub{font-size:12px;color:var(--tx3);margin-top:4px}
+.hero-tags{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.htag{
+  font-size:10px;padding:5px 13px;border-radius:99px;
+  font-weight:700;letter-spacing:0.3px;font-family:var(--f-display);
+}
+.htag-r{background:var(--rg);color:var(--r2);border:1px solid var(--bdr-r)}
+.htag-g{background:var(--gng);color:var(--green);border:1px solid rgba(0,230,118,0.2)}
+.htag-b{background:rgba(68,138,255,0.1);color:var(--blue);border:1px solid rgba(68,138,255,0.2)}
+.htag-v{background:rgba(124,77,255,0.1);color:var(--violet);border:1px solid rgba(124,77,255,0.2)}
+.htag-gold{background:rgba(255,215,64,0.1);color:var(--gold);border:1px solid rgba(255,215,64,0.2)}
+.hero-right{margin-left:auto;text-align:right;flex-shrink:0}
+.ping-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:var(--radius-xs);padding:8px 16px;
+  font-size:11px;color:var(--tx2);
+}
+.ping-val{font-family:var(--f-display);font-weight:700;font-size:14px}
+
+/* ═══════════════════════════════════════════════════
+   SECTION LABEL
+═══════════════════════════════════════════════════ */
+.sec-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.sec-label{
+  font-family:var(--f-display);
+  font-size:10px;font-weight:700;
+  color:var(--tx3);text-transform:uppercase;letter-spacing:2.5px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-label::before{
+  content:'';width:12px;height:2px;
+  background:linear-gradient(90deg,var(--r),transparent);
+  border-radius:99px;
+}
+.sec-count{
+  font-size:10px;color:var(--tx3);
+  background:var(--bg3);border:1px solid var(--bdr);
+  padding:2px 9px;border-radius:99px;font-weight:600;
 }
 
-/* ─── SECTION TITLE ─── */
-.sec-title{font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
-
-/* ─── SERVER GRID ─── */
-.server-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.server-card{
-  background:var(--bg2);border:1px solid var(--border);border-radius:14px;
-  padding:16px;display:flex;align-items:center;gap:14px;
-  transition:all 0.2s;cursor:default;position:relative;overflow:hidden;
+/* ═══════════════════════════════════════════════════
+   SERVER GRID
+═══════════════════════════════════════════════════ */
+.server-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.sv-card{
+  background:var(--bg2);
+  border:1px solid var(--bdr);
+  border-radius:var(--radius-sm);
+  padding:18px;
+  display:flex;align-items:center;gap:15px;
+  transition:all 0.22s var(--ease);
+  cursor:default;position:relative;overflow:hidden;
 }
-.server-card:hover{border-color:var(--border2);background:var(--bg3)}
+.sv-card:hover{
+  border-color:var(--bdr-r);
+  background:var(--bg3);
+  transform:translateX(3px);
+}
 .sv-icon{
-  width:48px;height:48px;border-radius:13px;
-  background:var(--red-glow2);display:flex;align-items:center;justify-content:center;
-  font-size:22px;overflow:hidden;flex-shrink:0;
-  border:1px solid var(--border);
+  width:50px;height:50px;border-radius:14px;
+  background:var(--rg2);
+  border:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;overflow:hidden;flex-shrink:0;
+  transition:transform 0.3s var(--spring);
 }
-.sv-icon img{width:100%;height:100%;object-fit:cover;border-radius:13px}
-.sv-info{min-width:0;flex:1}
-.sv-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sv-meta{font-size:10px;color:var(--text3);margin-top:3px}
-.sv-members{
+.sv-card:hover .sv-icon{transform:scale(1.08) rotate(-3deg)}
+.sv-icon img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.sv-info{flex:1;min-width:0}
+.sv-name{
+  font-family:var(--f-display);
+  font-size:13px;font-weight:700;color:var(--tx);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sv-id{font-size:10px;color:var(--tx3);margin-top:3px;font-family:monospace}
+.sv-badge{
   margin-left:auto;flex-shrink:0;
-  background:var(--green2);color:var(--green);
-  font-size:9px;font-weight:800;padding:3px 9px;border-radius:7px;
-  border:1px solid rgba(46,204,113,0.2);
+  background:var(--gng);color:var(--green);
+  font-size:9px;font-weight:800;padding:4px 10px;border-radius:99px;
+  border:1px solid rgba(0,230,118,0.2);
+  font-family:var(--f-display);letter-spacing:0.3px;
 }
 
-/* ─── PC STATUS CARDS ─── */
-.pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+/* ═══════════════════════════════════════════════════
+   PC STATUS GRID
+═══════════════════════════════════════════════════ */
+.pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .pc-card{
-  background:var(--bg2);border:1px solid var(--border);border-radius:13px;
-  padding:14px 16px;display:flex;align-items:center;gap:12px;
+  background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--radius-sm);
+  padding:16px;display:flex;align-items:center;gap:13px;
+  transition:all 0.22s var(--ease);
 }
-.pc-icon{font-size:24px}
+.pc-card:hover{border-color:var(--bdr2)}
+.pc-icon{
+  width:40px;height:40px;border-radius:12px;
+  background:var(--bg3);border:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  flex-shrink:0;
+}
 .pc-info{flex:1;min-width:0}
-.pc-name{font-size:12px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pc-status{font-size:10px;color:var(--text3);margin-top:3px}
-.pc-badge-active{font-size:9px;font-weight:800;padding:3px 9px;border-radius:6px;background:rgba(255,166,0,0.15);color:#ffa600;border:1px solid rgba(255,166,0,0.2)}
-.pc-badge-online{font-size:9px;font-weight:800;padding:3px 9px;border-radius:6px;background:var(--green2);color:var(--green);border:1px solid rgba(46,204,113,0.2)}
-.pc-badge-offline{font-size:9px;font-weight:800;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,0.05);color:var(--text3);border:1px solid var(--border)}
+.pc-name{font-size:12px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-sub{font-size:10px;color:var(--tx3);margin-top:3px}
+.pc-status-active{font-size:9px;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(255,215,64,0.1);color:var(--gold);border:1px solid rgba(255,215,64,0.2)}
+.pc-status-online{font-size:9px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--gng);color:var(--green);border:1px solid rgba(0,230,118,0.2)}
+.pc-status-offline{font-size:9px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--bg4);color:var(--tx3);border:1px solid var(--bdr)}
 
-/* ─── EMPTY / LOADING ─── */
-.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:50px 20px;text-align:center}
-.empty-icon{font-size:44px;opacity:0.25}
-.empty-text{font-size:14px;font-weight:700;color:var(--text3)}
-.empty-sub{font-size:11px;color:var(--text3);opacity:0.6}
-.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--red-glow);border-top-color:var(--red);border-radius:50%;animation:spin 0.7s linear infinite}
+/* ═══════════════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════════════ */
+.empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:60px 20px;text-align:center;
+}
+.empty-emoji{font-size:48px;opacity:0.2;filter:grayscale(1)}
+.empty-text{font-family:var(--f-display);font-size:14px;font-weight:700;color:var(--tx3)}
+.empty-sub{font-size:11px;color:var(--tx3);opacity:0.6}
+.spin{
+  width:20px;height:20px;border-radius:50%;
+  border:2px solid var(--bdr);border-top-color:var(--r);
+  animation:spin 0.7s linear infinite;display:inline-block;
+}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ─── DM LAYOUT ─── */
-.dm-wrap{display:flex;flex:1;overflow:hidden}
-.dm-sidebar{
-  width:280px;min-width:280px;
-  background:var(--bg1);border-right:1px solid var(--border);
+/* ═══════════════════════════════════════════════════
+   DM PAGE LAYOUT
+═══════════════════════════════════════════════════ */
+.dm-layout{display:flex;flex:1;overflow:hidden}
+
+/* DM List Panel */
+.dm-panel{
+  width:300px;min-width:300px;
+  background:rgba(9,9,16,0.6);
+  border-right:1px solid var(--bdr);
   display:flex;flex-direction:column;
+  backdrop-filter:blur(10px);
 }
-.dm-top{padding:18px 16px 12px;border-bottom:1px solid var(--border)}
-.dm-top-label{font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
+.dm-panel-hdr{
+  padding:20px 16px 14px;
+  border-bottom:1px solid var(--bdr);
+}
+.dm-panel-title{
+  font-family:var(--f-display);
+  font-size:12px;font-weight:700;
+  color:var(--tx3);text-transform:uppercase;letter-spacing:2px;
+  margin-bottom:12px;
+}
 .dm-search{
-  width:100%;background:var(--bg3);
-  border:1px solid var(--border);border-radius:10px;
-  padding:9px 14px;color:var(--text);font-size:12px;
-  outline:none;font-family:inherit;
+  width:100%;
+  background:var(--bg3);
+  border:1px solid var(--bdr);
+  border-radius:var(--radius-xs);
+  padding:9px 14px 9px 38px;
+  color:var(--tx);font-size:12.5px;
+  outline:none;font-family:var(--f-body);
+  transition:border-color 0.2s;
+  position:relative;
+}
+.dm-search-wrap{position:relative}
+.dm-search-icon{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  font-size:14px;opacity:0.35;pointer-events:none;
+}
+.dm-search:focus{border-color:var(--bdr-r)}
+.dm-search::placeholder{color:var(--tx3)}
+.dm-list{flex:1;overflow-y:auto;padding:8px}
+
+/* DM List Item */
+.dm-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 10px;border-radius:var(--radius-sm);
+  cursor:pointer;transition:all 0.18s var(--ease);
+  margin-bottom:2px;border:1px solid transparent;
+  position:relative;
+}
+.dm-item:hover{background:rgba(255,255,255,0.04);border-color:var(--bdr)}
+.dm-item.active{background:var(--rg2);border-color:var(--bdr-r)}
+.dm-av{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;overflow:hidden;
+  border:2px solid var(--bdr);
   transition:border-color 0.2s;
 }
-.dm-search::placeholder{color:var(--text3)}
-.dm-search:focus{border-color:rgba(255,45,45,0.4)}
-.dm-list{flex:1;overflow-y:auto;padding:6px}
-.dm-item{
-  display:flex;align-items:center;gap:11px;
-  padding:10px 10px;border-radius:12px;
-  cursor:pointer;transition:all 0.15s;
-  position:relative;margin-bottom:2px;
-}
-.dm-item:hover{background:var(--bg3)}
-.dm-item.active{background:var(--red-glow2)}
-.dm-av{
-  width:42px;height:42px;border-radius:50%;flex-shrink:0;
-  background:var(--bg3);display:flex;align-items:center;justify-content:center;
-  font-size:18px;overflow:hidden;border:2px solid var(--border);
-}
+.dm-item.active .dm-av{border-color:var(--bdr-r)}
 .dm-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.dm-info{flex:1;min-width:0}
-.dm-name{font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dm-preview{font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dm-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
-.dm-time{font-size:9px;color:var(--text3)}
-.dm-unread-dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.dm-item-info{flex:1;min-width:0}
+.dm-uname{
+  font-size:13px;font-weight:700;color:var(--tx);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dm-preview{
+  font-size:11px;color:var(--tx3);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dm-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.dm-time{font-size:9px;color:var(--tx3)}
+.dm-unread{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--r);box-shadow:0 0 6px var(--rs);
+}
 
-/* Chat area */
+/* Chat Area */
 .dm-chat{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
-.dm-chat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.dm-chat-empty-icon{font-size:64px;opacity:0.15}
-.dm-chat-empty-title{font-size:18px;font-weight:800;color:var(--text3);font-family:'Space Grotesk',sans-serif}
-.dm-chat-empty-sub{font-size:12px;color:var(--text3);opacity:0.5}
+.dm-empty-state{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;
+}
+.dm-empty-icon{font-size:72px;opacity:0.08;filter:grayscale(1)}
+.dm-empty-title{
+  font-family:var(--f-display);
+  font-size:20px;font-weight:800;color:var(--tx3);
+}
+.dm-empty-sub{font-size:12px;color:var(--tx3);opacity:0.5;text-align:center;max-width:240px}
+
 .dm-chat-view{display:none;flex-direction:column;height:100%}
 .dm-chat-view.show{display:flex}
+
+/* Chat Header */
 .dm-chat-hdr{
-  padding:16px 22px;border-bottom:1px solid var(--border);
-  background:var(--bg1);display:flex;align-items:center;gap:14px;flex-shrink:0;
+  padding:16px 24px;
+  border-bottom:1px solid var(--bdr);
+  background:rgba(9,9,16,0.7);
+  display:flex;align-items:center;gap:16px;
+  flex-shrink:0;
+  backdrop-filter:blur(16px);
 }
-.dm-chat-av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:17px;overflow:hidden;border:2px solid var(--border)}
+.dm-chat-av{
+  width:40px;height:40px;border-radius:50%;
+  overflow:hidden;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;border:2px solid var(--bdr);
+}
 .dm-chat-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.dm-chat-name{font-size:14px;font-weight:800;color:#fff}
-.dm-chat-uid{font-size:10px;color:var(--text3);margin-top:2px}
-.dm-chat-actions{margin-left:auto;display:flex;gap:8px}
-.dm-back{display:none;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg1);cursor:pointer;color:var(--text2);font-size:13px;font-weight:600;flex-shrink:0}
-.dm-msgs{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.dm-chat-info{}
+.dm-chat-name{font-family:var(--f-display);font-size:14px;font-weight:700;color:#fff}
+.dm-chat-uid{font-size:10px;color:var(--tx3);margin-top:2px;font-family:monospace}
+.dm-chat-back{
+  display:none;cursor:pointer;color:var(--tx2);
+  font-size:18px;margin-right:4px;
+  padding:4px;border-radius:8px;
+  background:none;border:none;transition:color 0.2s;
+}
+.dm-chat-back:hover{color:#fff}
+
+/* Chat Messages */
+.dm-msgs{
+  flex:1;overflow-y:auto;
+  padding:24px;
+  display:flex;flex-direction:column;gap:16px;
+}
 .msg-row{display:flex;align-items:flex-end;gap:10px}
 .msg-row.sent{flex-direction:row-reverse}
 .msg-av-sm{
   width:32px;height:32px;border-radius:50%;flex-shrink:0;
-  background:var(--bg3);display:flex;align-items:center;justify-content:center;
-  font-size:14px;overflow:hidden;border:1px solid var(--border);
+  background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;overflow:hidden;border:1px solid var(--bdr);
 }
 .msg-av-sm img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.msg-group{display:flex;flex-direction:column;gap:2px;max-width:480px}
-.msg-meta{font-size:9px;color:var(--text3);padding:0 4px;margin-bottom:3px}
+.msg-body{display:flex;flex-direction:column;gap:3px;max-width:480px}
+.msg-meta{font-size:9.5px;color:var(--tx3);padding:0 4px;margin-bottom:2px}
 .msg-row.sent .msg-meta{text-align:right}
 .msg-bubble{
-  padding:10px 15px;border-radius:18px;
-  font-size:13px;line-height:1.6;word-break:break-word;white-space:pre-wrap;
+  padding:11px 16px;
+  font-size:13.5px;line-height:1.65;
+  word-break:break-word;white-space:pre-wrap;
 }
 .msg-row.received .msg-bubble{
-  background:var(--bg3);border:1px solid var(--border);
-  border-radius:4px 18px 18px 18px;color:var(--text);
+  background:var(--bg3);
+  border:1px solid var(--bdr);
+  border-radius:4px 18px 18px 18px;
+  color:var(--tx);
 }
 .msg-row.sent .msg-bubble{
-  background:linear-gradient(135deg,var(--red3),var(--red));
-  border-radius:18px 4px 18px 18px;color:#fff;
-  box-shadow:0 4px 16px rgba(255,45,45,0.25);
+  background:linear-gradient(135deg,var(--r3),var(--r));
+  border-radius:18px 4px 18px 18px;
+  color:#fff;
+  box-shadow:0 4px 20px rgba(255,21,51,0.25);
 }
-.dm-input-bar{
-  padding:16px 20px;border-top:1px solid var(--border);
-  background:var(--bg1);display:flex;gap:12px;align-items:center;flex-shrink:0;
+
+/* Chat Input */
+.dm-input-area{
+  padding:18px 22px;
+  border-top:1px solid var(--bdr);
+  background:rgba(9,9,16,0.7);
+  display:flex;gap:12px;align-items:center;
+  flex-shrink:0;
+  backdrop-filter:blur(16px);
 }
 .dm-input{
-  flex:1;background:var(--bg3);border:1px solid var(--border);
-  border-radius:24px;padding:11px 20px;color:var(--text);
-  font-size:13px;outline:none;font-family:inherit;
+  flex:1;
+  background:var(--bg3);
+  border:1px solid var(--bdr);
+  border-radius:26px;
+  padding:12px 22px;
+  color:var(--tx);font-size:13px;
+  outline:none;font-family:var(--f-body);
   transition:border-color 0.2s;
+  resize:none;
 }
-.dm-input:focus{border-color:rgba(255,45,45,0.45)}
-.dm-input::placeholder{color:var(--text3)}
+.dm-input:focus{border-color:var(--bdr-r)}
+.dm-input::placeholder{color:var(--tx3)}
 .send-btn{
-  width:43px;height:43px;border-radius:50%;flex-shrink:0;
-  background:linear-gradient(135deg,var(--red3),var(--red));
-  border:none;color:#fff;font-size:16px;cursor:pointer;
+  width:46px;height:46px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--r3),var(--r));
+  border:none;color:#fff;font-size:17px;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 14px rgba(255,45,45,0.35);
-  transition:all 0.2s;
+  box-shadow:0 4px 16px rgba(255,21,51,0.35);
+  transition:all 0.2s var(--spring);
 }
-.send-btn:hover{transform:scale(1.08);box-shadow:0 6px 18px rgba(255,45,45,0.45)}
-.send-btn:active{transform:scale(0.95)}
+.send-btn:hover{transform:scale(1.1) rotate(-5deg);box-shadow:0 8px 24px rgba(255,21,51,0.45)}
+.send-btn:active{transform:scale(0.93)}
 
-/* ─── TOAST ─── */
-.toast{
-  position:fixed;bottom:28px;right:28px;
-  background:var(--bg3);border:1px solid var(--border2);
-  color:var(--text);padding:13px 18px;border-radius:13px;
-  font-size:13px;z-index:9999;
-  transform:translateY(100px);opacity:0;
-  transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
-  max-width:320px;font-family:inherit;
-  box-shadow:0 10px 40px rgba(0,0,0,0.5);
-  display:flex;align-items:center;gap:10px;
+/* ═══════════════════════════════════════════════════
+   MOBILE HEADER
+═══════════════════════════════════════════════════ */
+.mobile-hdr{
+  display:none;
+  height:58px;
+  background:rgba(9,9,16,0.9);
+  border-bottom:1px solid var(--bdr);
+  align-items:center;padding:0 16px;gap:13px;
+  flex-shrink:0;
+  backdrop-filter:blur(20px);
+  position:relative;z-index:110;
 }
-.toast.show{transform:translateY(0);opacity:1}
-.toast.success{border-color:rgba(46,204,113,0.3)}
-.toast.error{border-color:rgba(255,45,45,0.3)}
-
-/* ─── MOBILE HEADER ─── */
-.mobile-header{
-  display:none;height:54px;background:var(--bg1);
-  border-bottom:1px solid var(--border);
-  align-items:center;padding:0 16px;gap:12px;flex-shrink:0;
+.hamburger{
+  background:none;border:none;
+  color:var(--tx);font-size:20px;cursor:pointer;
+  padding:8px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.2s;
 }
-.hamburger{background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:7px;border-radius:9px;display:flex;align-items:center;justify-content:center;transition:background 0.2s}
 .hamburger:hover{background:var(--bg3)}
-.mobile-title{font-size:14.5px;font-weight:800;color:#fff;flex:1;font-family:'Space Grotesk',sans-serif}
+.mobile-hdr-title{
+  font-family:var(--f-display);
+  font-size:15px;font-weight:800;color:#fff;flex:1;
+}
+.mobile-hdr-live{
+  width:8px;height:8px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px rgba(0,230,118,0.6);
+}
 
-/* Overlay */
+/* ── Overlay ── */
 .overlay{
   display:none;position:fixed;inset:0;
   background:rgba(0,0,0,0.7);z-index:199;
-  backdrop-filter:blur(3px);
+  backdrop-filter:blur(4px);
 }
 .overlay.show{display:block}
 
-/* ─── BOTTOM NAV ─── */
+/* ═══════════════════════════════════════════════════
+   BOTTOM NAV (Mobile)
+═══════════════════════════════════════════════════ */
 .bottom-nav{
-  display:none;position:fixed;bottom:0;left:0;right:0;
-  height:62px;background:var(--bg1);
-  border-top:1px solid var(--border);z-index:100;
-  align-items:stretch;
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;
+  height:var(--bn-h);
+  background:rgba(9,9,16,0.95);
+  border-top:1px solid var(--bdr);
+  z-index:100;align-items:stretch;
+  backdrop-filter:blur(24px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
-.bn-item{
+.bn-btn{
   flex:1;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:3px;
-  cursor:pointer;color:var(--text3);font-size:9.5px;font-weight:700;
+  cursor:pointer;color:var(--tx3);
+  font-size:9px;font-weight:700;
   transition:color 0.2s;position:relative;
-  border:none;background:none;font-family:inherit;
-  letter-spacing:0.3px;text-transform:uppercase;
+  border:none;background:none;font-family:var(--f-display);
+  letter-spacing:0.5px;text-transform:uppercase;
+  padding-bottom:4px;
 }
-.bn-item.active{color:var(--red2)}
-.bn-item.active::before{
-  content:'';position:absolute;top:0;left:20%;right:20%;
-  height:2px;background:var(--red);border-radius:0 0 4px 4px;
+.bn-btn.active{color:var(--r2)}
+.bn-btn.active::before{
+  content:'';position:absolute;top:0;
+  left:15%;right:15%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--r),transparent);
+  border-radius:0 0 4px 4px;
 }
-.bn-icon{font-size:20px;margin-bottom:1px}
+.bn-icon{font-size:22px;line-height:1}
 .bn-badge{
-  position:absolute;top:7px;right:calc(50% - 16px);
-  background:var(--red);color:#fff;font-size:8px;
-  min-width:16px;height:16px;border-radius:8px;
+  position:absolute;top:8px;
+  right:calc(50% - 18px);
+  background:var(--r);color:#fff;
+  font-size:8px;min-width:16px;height:16px;
+  border-radius:99px;font-weight:800;
   display:flex;align-items:center;justify-content:center;
-  font-weight:800;padding:0 4px;
+  padding:0 4px;box-shadow:0 2px 8px var(--rs);
 }
 
-/* ─── PWA INSTALL BANNER ─── */
+/* ═══════════════════════════════════════════════════
+   PWA INSTALL BANNER
+═══════════════════════════════════════════════════ */
 #installBanner{
-  display:none;position:fixed;
-  bottom:72px;left:12px;right:12px;
-  background:var(--bg2);border:1px solid rgba(255,45,45,0.3);
-  border-radius:16px;padding:15px 16px;z-index:997;
-  align-items:center;gap:13px;
-  box-shadow:0 12px 40px rgba(0,0,0,0.5);
+  display:none;
+  position:fixed;
+  bottom:calc(var(--bn-h) + 10px);
+  left:12px;right:12px;
+  background:var(--bg2);
+  border:1px solid var(--bdr-r);
+  border-radius:var(--radius-sm);
+  padding:16px 16px;z-index:997;
+  align-items:center;gap:14px;
+  box-shadow:0 16px 48px rgba(0,0,0,0.6),0 0 0 1px var(--bdr-r);
+  animation:slideUp 0.4s var(--spring);
 }
 #installBanner.show{display:flex}
-.install-icon{font-size:28px;flex-shrink:0}
-.install-text{flex:1;font-size:12.5px;color:var(--text);line-height:1.5}
-.install-text strong{color:#fff}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.install-cat{
+  width:44px;height:44px;border-radius:12px;
+  object-fit:cover;flex-shrink:0;
+  border:2px solid var(--bdr-r);
+}
+.install-content{flex:1}
+.install-title{font-family:var(--f-display);font-size:13px;font-weight:800;color:#fff}
+.install-sub{font-size:11px;color:var(--tx3);margin-top:3px}
 .install-btn{
-  background:var(--red);color:#fff;border:none;
-  border-radius:10px;padding:9px 16px;
-  font-size:12px;font-weight:800;cursor:pointer;
-  white-space:nowrap;font-family:inherit;
-  box-shadow:0 4px 12px rgba(255,45,45,0.3);
+  background:linear-gradient(135deg,var(--r3),var(--r));
+  color:#fff;border:none;
+  border-radius:var(--radius-xs);
+  padding:9px 16px;font-size:11px;font-weight:800;
+  cursor:pointer;white-space:nowrap;font-family:var(--f-display);
+  box-shadow:0 4px 14px var(--rs);
+  transition:all 0.2s var(--ease);letter-spacing:0.3px;
 }
-.install-close{background:none;border:none;color:var(--text3);font-size:20px;cursor:pointer;padding:4px;border-radius:6px;flex-shrink:0}
-
-/* ─── SEARCH BAR ─── */
-.search-wrap{position:relative}
-.search-input{
-  width:100%;background:var(--bg2);border:1px solid var(--border);
-  border-radius:11px;padding:10px 16px 10px 42px;
-  color:var(--text);font-size:13px;outline:none;font-family:inherit;
-  transition:border-color 0.2s;
+.install-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px var(--rs)}
+.install-close{
+  background:none;border:none;
+  color:var(--tx3);font-size:20px;cursor:pointer;
+  padding:4px;border-radius:6px;flex-shrink:0;
+  transition:color 0.2s;
 }
-.search-input:focus{border-color:rgba(255,45,45,0.3)}
-.search-input::placeholder{color:var(--text3)}
-.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;opacity:0.4;pointer-events:none}
+.install-close:hover{color:var(--tx)}
 
-/* ─── RESPONSIVE ─── */
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:calc(var(--bn-h) + 16px);right:20px;
+  background:var(--bg3);
+  border:1px solid var(--bdr2);
+  color:var(--tx);padding:13px 18px;border-radius:var(--radius-sm);
+  font-size:13px;z-index:9999;
+  transform:translateY(16px);opacity:0;
+  transition:all 0.35s var(--spring);
+  max-width:320px;font-family:var(--f-body);
+  box-shadow:0 16px 48px rgba(0,0,0,0.6);
+  display:flex;align-items:center;gap:10px;
+  pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(0,230,118,0.35)}
+.toast.error{border-color:rgba(255,21,51,0.35)}
+
+/* ═══════════════════════════════════════════════════
+   LOADING SHIMMER
+═══════════════════════════════════════════════════ */
+.shimmer{
+  background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 50%,var(--bg3) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
+  border-radius:8px;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+
 @media(max-width:768px){
   body{flex-direction:column}
-  .mobile-header{display:flex}
+  .mobile-hdr{display:flex}
   .bottom-nav{display:flex}
-  .app{padding-bottom:62px}
+  .app{padding-bottom:var(--bn-h)}
   .sidebar{
-    position:fixed;top:0;left:-260px;height:100%;
-    width:260px;transition:left 0.28s cubic-bezier(0.4,0,0.2,1);
-    box-shadow:4px 0 30px rgba(0,0,0,0.6);
+    position:fixed;top:0;left:-270px;
+    height:100%;width:270px;
+    transition:left 0.3s var(--ease);
+    box-shadow:6px 0 32px rgba(0,0,0,0.7);
   }
   .sidebar.open{left:0}
   .topbar{display:none}
-  .stats-row{grid-template-columns:repeat(2,1fr);gap:10px}
-  .section{padding:14px}
-  .section.active{gap:14px}
-  .bot-profile-card{flex-direction:column;text-align:center;gap:14px;padding:18px}
-  .bot-info-right{margin-left:0;text-align:center}
+  .page{padding:16px;gap:16px}
+  .hero-card{flex-direction:column;text-align:center;gap:18px;padding:22px}
+  .hero-right{margin-left:0}
+  .hero-tags{justify-content:center}
   .server-grid{grid-template-columns:1fr}
-  .dm-wrap{flex-direction:column}
-  .dm-sidebar{width:100%;min-width:0;border-right:none;border-bottom:1px solid var(--border);max-height:45vh}
-  .dm-sidebar.mobile-hidden{display:none}
-  .dm-chat.mobile-full{position:fixed;inset:54px 0 62px 0;z-index:500;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
-  .dm-back{display:flex}
-  .stat-val{font-size:28px}
-  .page-title{font-size:20px}
+  .toast{bottom:calc(var(--bn-h) + 12px);right:12px;left:12px;max-width:100%}
+  .dm-layout{flex-direction:column}
+  .dm-panel{width:100%;min-width:0;border-right:none;border-bottom:1px solid var(--bdr);max-height:50vh}
+  .dm-panel.mobile-hidden{display:none}
+  .dm-chat.mobile-full{display:flex!important}
+  .dm-chat-back{display:flex}
+  #installBanner{bottom:calc(var(--bn-h) + 8px)}
 }
-@media(min-width:769px){
-  .bottom-nav,.mobile-header,.overlay{display:none!important}
-  .dm-back{display:none!important}
+
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat-val{font-size:30px}
 }
 </style>
 </head>
 <body>
 
-<!-- MOBILE HEADER -->
-<div class="mobile-header">
-  <button class="hamburger" onclick="toggleSidebar()">☰</button>
-  <div class="mobile-title" id="mobileTitle">DARK INFINITE</div>
-  <div class="live-badge" style="font-size:9px;padding:4px 10px"><span class="live-dot"></span> LIVE</div>
-</div>
+<div class="bg-mesh"></div>
+<div class="bg-noise"></div>
 
-<!-- OVERLAY -->
-<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<!-- Mobile Header -->
+<header class="mobile-hdr" id="mobileHdr">
+  <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+  <span class="mobile-hdr-title">DARK INFINITE</span>
+  <div class="mobile-hdr-live" title="Bot Online"></div>
+</header>
 
-<!-- APP -->
+<!-- Main App -->
 <div class="app">
 
-<!-- SIDEBAR -->
-<div class="sidebar" id="sidebar">
-  <div class="brand">
-    <div class="brand-inner">
-      <div class="brand-av-wrap">
-        <img class="brand-av" id="sidebarAv" src="" onerror="this.style.display='none';document.getElementById('sidebarAvFb').style.display='flex'" alt="">
-        <div class="brand-av-fallback" id="sidebarAvFb" style="display:none">🤖</div>
-        <div class="brand-dot"></div>
-      </div>
-      <div class="brand-info">
-        <div class="brand-name" id="sidebarName">DARK INFINITE</div>
-        <div class="brand-status"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block"></span> Online</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="nav-section">
-    <div class="nav-label">Navigation</div>
-    <div class="nav-item active" onclick="nav('dashboard')" id="nav-dashboard">
-      <span class="nav-icon">⚡</span><span class="nav-text">Dashboard</span>
-    </div>
-    <div class="nav-item" onclick="nav('servers')" id="nav-servers">
-      <span class="nav-icon">🌐</span><span class="nav-text">Servers</span>
-    </div>
-    <div class="nav-item" onclick="nav('dms')" id="nav-dms">
-      <span class="nav-icon">💬</span><span class="nav-text">DM Inbox</span>
-      <span class="nav-badge" id="dmBadge" style="display:none">0</span>
-    </div>
-  </div>
-
-  <div class="sidebar-footer">
-    <div class="footer-card">
-      <div class="footer-title">⚡ DARK INFINITE™ v2.0</div>
-      <div class="footer-sub">Made with ❤ by AYUSH&lt;3<br>All systems operational</div>
-    </div>
-  </div>
-</div>
-
-<!-- MAIN -->
-<div class="main">
-  <div class="topbar">
-    <div>
-      <div class="topbar-title" id="topTitle">Dashboard</div>
-    </div>
-    <div class="topbar-spacer"></div>
-    <div class="live-badge"><span class="live-dot"></span> LIVE</div>
-  </div>
-
-  <div class="content">
-
-    <!-- DASHBOARD SECTION -->
-    <div class="section active" id="section-dashboard">
-      <div class="page-header">
-        <div class="page-title-wrap">
-          <div class="page-title">Welcome back, AYUSH ✦</div>
-          <div class="page-sub">Real-time control panel — everything is live</div>
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-inner">
+        <div class="brand-av-wrap">
+          <img class="brand-av" id="botAv" src="/static/pwa_cat.jpg" alt="Bot" onerror="this.style.display='none';document.getElementById('botAvFb').style.display='flex'">
+          <div class="brand-av-fallback" id="botAvFb" style="display:none">🤖</div>
+          <div class="brand-pulse"></div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name" id="botName">DARK INFINITE</div>
+          <div class="brand-status">● Online</div>
         </div>
       </div>
+    </div>
 
-      <div class="stats-row">
-        <div class="stat-card">
-          <div class="stat-glow"></div>
-          <div class="stat-top">
-            <div class="stat-icon-wrap">🌐</div>
-            <div class="stat-badge">LIVE</div>
-          </div>
-          <div class="stat-val" id="st-servers">–</div>
-          <div class="stat-label">Active Servers</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-glow"></div>
-          <div class="stat-top">
-            <div class="stat-icon-wrap">👥</div>
-            <div class="stat-badge">LIVE</div>
-          </div>
-          <div class="stat-val" id="st-users">–</div>
-          <div class="stat-label">Total Members</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-glow"></div>
-          <div class="stat-top">
-            <div class="stat-icon-wrap">⚡</div>
-            <div class="stat-badge">LIVE</div>
-          </div>
-          <div class="stat-val" id="st-cmds">–</div>
-          <div class="stat-label">Commands Loaded</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-glow"></div>
-          <div class="stat-top">
-            <div class="stat-icon-wrap">💬</div>
-            <div class="stat-badge">LIVE</div>
-          </div>
-          <div class="stat-val" id="st-dms">–</div>
-          <div class="stat-label">DM Conversations</div>
-        </div>
+    <nav class="nav">
+      <div class="nav-section-label">Main</div>
+
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <div class="nav-icon">⚡</div>
+        <span class="nav-label-text">Dashboard</span>
       </div>
 
-      <div class="bot-profile-card" id="botCard" style="display:none">
-        <div class="bot-av-wrap">
-          <img class="bot-av" id="botAv" src="" onerror="this.style.display='none'" alt="">
-          <div class="bot-av-fallback" id="botAvFb" style="display:none">🤖</div>
-          <div class="bot-online-ring">✓</div>
-        </div>
-        <div class="bot-info">
-          <div class="bot-name" id="botName">DARK INFINITE</div>
-          <div class="bot-tag" id="botTag">Discord Bot</div>
-          <div class="bot-tags">
-            <span class="btag btag-red">🤖 Bot</span>
-            <span class="btag btag-green">● Online</span>
-            <span class="btag btag-blue">🛡️ Owner Bot</span>
-            <span class="btag btag-purple">⚡ DARK INF</span>
-            <span class="btag btag-gold">👑 AYUSH7HX</span>
+      <div class="nav-item" onclick="showPage('servers', this)">
+        <div class="nav-icon">🌐</div>
+        <span class="nav-label-text">Servers</span>
+      </div>
+
+      <div class="nav-section-label">Inbox</div>
+
+      <div class="nav-item" onclick="showPage('dms', this)">
+        <div class="nav-icon">💬</div>
+        <span class="nav-label-text">DM Inbox</span>
+        <span class="nav-badge" id="dmBadge" style="display:none">0</span>
+      </div>
+
+      <div class="nav-section-label">System</div>
+
+      <div class="nav-item" onclick="showPage('pc', this)">
+        <div class="nav-icon">💻</div>
+        <span class="nav-label-text">PC Status</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sf-card">
+        <div class="sf-title">⚡ DARK INFINITE™ v2.0</div>
+        <div class="sf-sub">Made with ♥ by AYUSH7HX<br>All systems operational</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <span class="topbar-title" id="topbarTitle">Dashboard</span>
+      <span class="topbar-crumb" id="topbarCrumb">/ Overview</span>
+      <div class="topbar-spacer"></div>
+      <div class="live-pill">
+        <div class="live-dot"></div>
+        LIVE
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════════════ DASHBOARD PAGE ═══════════════ -->
+      <div class="page active" id="page-dashboard">
+
+        <div class="page-hdr">
+          <div class="page-hdr-left">
+            <h1 class="page-title">Welcome back, AYUSH ✦</h1>
+            <div class="page-sub">Real-time control panel — everything is live</div>
           </div>
+          <button class="btn-primary" onclick="refreshAll()">↻ Refresh</button>
         </div>
-        <div class="bot-info-right">
-          <div class="latency-ring">
-            <span>🏓</span>
-            <span id="pingVal" style="font-weight:700;color:#fff">–</span>
-            <span style="color:var(--text3)">ms</span>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon">🌐</div>
+              <div class="stat-live">LIVE</div>
+            </div>
+            <div class="stat-val" id="statServers"><span class="spin"></span></div>
+            <div class="stat-label">Active Servers</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon">👥</div>
+              <div class="stat-live">LIVE</div>
+            </div>
+            <div class="stat-val" id="statMembers"><span class="spin"></span></div>
+            <div class="stat-label">Total Members</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon">⚡</div>
+              <div class="stat-live">LIVE</div>
+            </div>
+            <div class="stat-val" id="statCmds"><span class="spin"></span></div>
+            <div class="stat-label">Commands Loaded</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon">💬</div>
+              <div class="stat-live">LIVE</div>
+            </div>
+            <div class="stat-val" id="statDMs"><span class="spin"></span></div>
+            <div class="stat-label">DM Conversations</div>
           </div>
         </div>
-      </div>
 
-      <div>
-        <div class="sec-title">🖥️ PC Instances</div>
-        <div class="pc-grid" id="pcGrid">
-          <div class="empty"><div class="spin"></div></div>
-        </div>
-      </div>
-
-      <div>
-        <div class="sec-title">🌐 Active Servers</div>
-        <div class="server-grid" id="dashServers">
-          <div class="empty"><div class="spin"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- SERVERS SECTION -->
-    <div class="section" id="section-servers">
-      <div class="page-header">
-        <div class="page-title-wrap">
-          <div class="page-title">All Servers 🌐</div>
-          <div class="page-sub" id="serverCount">Loading servers...</div>
-        </div>
-      </div>
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input class="search-input" placeholder="Search servers..." oninput="filterServers(this.value)" id="serverSearch">
-      </div>
-      <div class="server-grid" id="allServers">
-        <div class="empty"><div class="spin"></div></div>
-      </div>
-    </div>
-
-    <!-- DM INBOX SECTION -->
-    <div class="section-dms" id="section-dms">
-      <div class="dm-wrap" id="dmWrap">
-        <div class="dm-sidebar" id="dmSidebar">
-          <div class="dm-top">
-            <div class="dm-top-label">Direct Messages</div>
-            <input class="dm-search" placeholder="Search users..." oninput="filterDMs(this.value)" id="dmSearch">
+        <!-- Bot Profile -->
+        <div class="hero-card">
+          <div class="hero-av-wrap">
+            <img class="hero-av" id="heroAv" src="" alt="" onerror="this.style.display='none';document.getElementById('heroAvFb').style.display='flex'">
+            <div class="hero-av-fallback" id="heroAvFb">🤖</div>
+            <div class="hero-online">✓</div>
           </div>
-          <div class="dm-list" id="dmList">
-            <div class="empty" style="padding:30px 14px">
-              <div class="empty-icon">📭</div>
-              <div class="empty-text">No DMs yet</div>
-              <div class="empty-sub">Messages appear here</div>
+          <div class="hero-info">
+            <div class="hero-name" id="heroName">DARK INFINITE</div>
+            <div class="hero-sub" id="heroSub">Discord Bot • Loading...</div>
+            <div class="hero-tags">
+              <span class="htag htag-g">● Online</span>
+              <span class="htag htag-r">⚡ Owner Bot</span>
+              <span class="htag htag-v">🛡️ Anti-Nuke</span>
+              <span class="htag htag-b">🌐 Global</span>
+              <span class="htag htag-gold">🤖 AI-Powered</span>
+            </div>
+          </div>
+          <div class="hero-right">
+            <div class="ping-badge">
+              🏓 <span class="ping-val" id="pingVal">—</span><span style="color:var(--tx3)"> ms</span>
             </div>
           </div>
         </div>
 
-        <div class="dm-chat" id="dmChat">
-          <div class="dm-chat-empty" id="dmEmpty">
-            <div class="dm-chat-empty-icon">💬</div>
-            <div class="dm-chat-empty-title">Select a conversation</div>
-            <div class="dm-chat-empty-sub">Pick a DM from the left panel</div>
+        <!-- Active Servers -->
+        <div>
+          <div class="sec-hdr">
+            <div class="sec-label">Active Servers</div>
+            <div class="sec-count" id="svCount">—</div>
           </div>
-          <div class="dm-chat-view" id="dmChatView">
-            <div class="dm-back" id="dmBack" onclick="closeDmChat()">← Back to inbox</div>
-            <div class="dm-chat-hdr">
-              <div class="dm-chat-av" id="chatHdrAv">👤</div>
-              <div>
-                <div class="dm-chat-name" id="chatHdrName">–</div>
-                <div class="dm-chat-uid" id="chatHdrUid">–</div>
+          <div class="server-grid" id="serverGrid">
+            <div class="empty"><div class="spin"></div></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════════ SERVERS PAGE ═══════════════ -->
+      <div class="page" id="page-servers">
+        <div class="page-hdr">
+          <div class="page-hdr-left">
+            <h1 class="page-title">Servers</h1>
+            <div class="page-sub">All guilds the bot is currently in</div>
+          </div>
+        </div>
+        <div>
+          <div class="sec-hdr">
+            <div class="sec-label">All Guilds</div>
+            <div class="sec-count" id="svCount2">—</div>
+          </div>
+          <div class="search-wrap" style="margin-bottom:14px;position:relative">
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:0.3;pointer-events:none">🔍</span>
+            <input type="text" class="dm-search" style="padding-left:38px;border-radius:var(--radius-sm);font-size:13px" placeholder="Search servers..." oninput="filterServers(this.value)" id="serverSearch">
+          </div>
+          <div class="server-grid" id="serverGrid2">
+            <div class="empty"><div class="spin"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════ DM PAGE ═══════════════ -->
+      <div class="page-dm" id="page-dms">
+        <div class="dm-layout">
+
+          <!-- DM Panel -->
+          <div class="dm-panel" id="dmPanel">
+            <div class="dm-panel-hdr">
+              <div class="dm-panel-title">DM Inbox</div>
+              <div class="dm-search-wrap">
+                <span class="dm-search-icon">🔍</span>
+                <input type="text" class="dm-search" placeholder="Search conversations..." oninput="filterDMs(this.value)">
               </div>
             </div>
-            <div class="dm-msgs" id="dmMsgs"></div>
-            <div class="dm-input-bar">
-              <input class="dm-input" placeholder="Type a message..." id="dmInput" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendDM()}">
-              <button class="send-btn" onclick="sendDM()">➤</button>
+            <div class="dm-list" id="dmList">
+              <div class="empty" style="padding:30px 14px">
+                <div class="spin"></div>
+              </div>
             </div>
+          </div>
+
+          <!-- Chat Area -->
+          <div class="dm-chat" id="dmChat">
+            <div class="dm-empty-state" id="dmEmptyState">
+              <div class="dm-empty-icon">💌</div>
+              <div class="dm-empty-title">Select a conversation</div>
+              <div class="dm-empty-sub">Choose someone from the left to start reading messages</div>
+            </div>
+
+            <div class="dm-chat-view" id="dmChatView">
+              <div class="dm-chat-hdr">
+                <button class="dm-chat-back" id="chatBackBtn" onclick="closeDmChat()">‹</button>
+                <div class="dm-chat-av" id="chatHdrAv">👤</div>
+                <div class="dm-chat-info">
+                  <div class="dm-chat-name" id="chatHdrName">—</div>
+                  <div class="dm-chat-uid" id="chatHdrUid">—</div>
+                </div>
+              </div>
+              <div class="dm-msgs" id="dmMsgs"></div>
+              <div class="dm-input-area">
+                <input type="text" class="dm-input" id="dmInput"
+                  placeholder="Type a message as DARK INFINITE..."
+                  onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendDM()}">
+                <button class="send-btn" onclick="sendDM()" title="Send">➤</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ═══════════════ PC STATUS PAGE ═══════════════ -->
+      <div class="page" id="page-pc">
+        <div class="page-hdr">
+          <div class="page-hdr-left">
+            <h1 class="page-title">PC Status</h1>
+            <div class="page-sub">Registered PC instances</div>
+          </div>
+        </div>
+        <div>
+          <div class="sec-hdr">
+            <div class="sec-label">PC Instances</div>
+          </div>
+          <div class="pc-grid" id="pcGrid">
+            <div class="empty"><div class="spin"></div></div>
           </div>
         </div>
       </div>
-    </div>
 
-  </div>
-</div>
-</div>
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
 
-<!-- BOTTOM NAV (mobile) -->
-<nav class="bottom-nav">
-  <button class="bn-item active" id="bn-dashboard" onclick="nav('dashboard')">
-    <span class="bn-icon">⚡</span>Home
+<!-- Bottom Nav (Mobile) -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="bn-btn active" data-page="dashboard" onclick="showPage('dashboard',this,true)">
+    <div class="bn-icon">⚡</div>
+    Home
   </button>
-  <button class="bn-item" id="bn-servers" onclick="nav('servers')">
-    <span class="bn-icon">🌐</span>Servers
+  <button class="bn-btn" data-page="servers" onclick="showPage('servers',this,true)">
+    <div class="bn-icon">🌐</div>
+    Servers
   </button>
-  <button class="bn-item" id="bn-dms" onclick="nav('dms')">
-    <span class="bn-icon">💬</span>DMs
-    <span class="bn-badge" id="bnDmBadge" style="display:none">0</span>
+  <button class="bn-btn" data-page="dms" onclick="showPage('dms',this,true)">
+    <div class="bn-icon">💬</div>
+    <div class="bn-badge" id="bnDmBadge" style="display:none">0</div>
+    DMs
+  </button>
+  <button class="bn-btn" data-page="pc" onclick="showPage('pc',this,true)">
+    <div class="bn-icon">💻</div>
+    PC
   </button>
 </nav>
 
-<!-- PWA INSTALL BANNER -->
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- PWA Install Banner -->
 <div id="installBanner">
-  <div class="install-icon">📱</div>
-  <div class="install-text"><strong>Install DARK INFINITE</strong><br>Add to home screen for quick access</div>
+  <img class="install-cat" src="/static/pwa_cat.jpg" alt="Cat">
+  <div class="install-content">
+    <div class="install-title">Install App</div>
+    <div class="install-sub">Add DARK INFINITE to your home screen</div>
+  </div>
   <button class="install-btn" id="installBtn">Install</button>
-  <button class="install-close" onclick="document.getElementById('installBanner').classList.remove('show')">×</button>
+  <button class="install-close" onclick="document.getElementById('installBanner').classList.remove('show')" aria-label="Close">✕</button>
 </div>
 
-<!-- TOAST -->
+<!-- Toast -->
 <div class="toast" id="toast"></div>
 
 <script>
-// ─── STATE ───────────────────────────────────────────────────────────────────
-let allServersData = [];
-let allDmData = {};
+/* ══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let rawStats = null;
+let rawDms = null;
+let rawServers = [];
 let activeDmUid = null;
-let dmPollTimer = null;
-let statsPollTimer = null;
+let statsTimer = null;
+let dmTimer = null;
 let pwaPrompt = null;
+let currentPage = 'dashboard';
 
-// ─── SIDEBAR ─────────────────────────────────────────────────────────────────
+/* ══════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════ */
+const PAGE_TITLES = {
+  dashboard: ['Dashboard', '/ Overview'],
+  servers:   ['Servers', '/ Guild List'],
+  dms:       ['DM Inbox', '/ Messages'],
+  pc:        ['PC Status', '/ Instances'],
+};
+
+function showPage(name, triggerEl, isMobile=false) {
+  currentPage = name;
+
+  // Pages
+  document.querySelectorAll('.page, .page-dm').forEach(p => {
+    p.classList.remove('active');
+  });
+  const target = document.getElementById('page-' + name);
+  if (target) target.classList.add('active');
+
+  // Sidebar nav
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  // Find the matching nav item
+  if (!isMobile) {
+    if (triggerEl) triggerEl.classList.add('active');
+  } else {
+    document.querySelectorAll('.nav-item').forEach(i => {
+      if (i.getAttribute('onclick') && i.getAttribute('onclick').includes("'"+name+"'")) {
+        i.classList.add('active');
+      }
+    });
+  }
+
+  // Bottom nav
+  document.querySelectorAll('.bn-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === name);
+  });
+
+  // Topbar
+  const [t, c] = PAGE_TITLES[name] || ['Dashboard', ''];
+  document.getElementById('topbarTitle').textContent = t;
+  document.getElementById('topbarCrumb').textContent = c;
+  document.querySelector('.mobile-hdr-title').textContent = t;
+
+  // Close sidebar on mobile
+  if (isMobile) closeSidebar();
+
+  // Page-specific loads
+  if (name === 'dms') loadDMs();
+  if (name === 'pc') loadPcStatus();
+}
+
+/* ══════════════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════════════ */
 function toggleSidebar(){
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('overlay').classList.toggle('show');
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
 }
 function closeSidebar(){
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('overlay').classList.remove('show');
 }
 
-// ─── NAVIGATION ──────────────────────────────────────────────────────────────
-function nav(page){
-  ['dashboard','servers','dms'].forEach(p=>{
-    const s = document.getElementById('section-'+p) || document.getElementById('section-dms');
-    const navEl = document.getElementById('nav-'+p);
-    const bnEl = document.getElementById('bn-'+p);
-    if(p==='dms'){
-      const el = document.getElementById('section-dms');
-      el && el.classList.remove('active');
-    } else {
-      const el = document.getElementById('section-'+p);
-      el && el.classList.remove('active');
-    }
-    navEl && navEl.classList.remove('active');
-    bnEl && bnEl.classList.remove('active');
-  });
-  const target = page === 'dms'
-    ? document.getElementById('section-dms')
-    : document.getElementById('section-'+page);
-  target && target.classList.add('active');
-  document.getElementById('nav-'+page) && document.getElementById('nav-'+page).classList.add('active');
-  document.getElementById('bn-'+page) && document.getElementById('bn-'+page).classList.add('active');
-
-  const titles = {dashboard:'Dashboard',servers:'All Servers',dms:'DM Inbox'};
-  document.getElementById('topTitle').textContent = titles[page]||page;
-  if(typeof mobileTitle !== 'undefined') document.getElementById('mobileTitle').textContent = titles[page]||page;
-  document.getElementById('mobileTitle') && (document.getElementById('mobileTitle').textContent = titles[page]||page);
-  closeSidebar();
-
-  if(page==='dms') loadDMs();
-}
-
-// ─── TOAST ───────────────────────────────────────────────────────────────────
-function toast(msg, type=''){
+/* ══════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════ */
+let toastTimer;
+function toast(msg, type='success'){
   const el = document.getElementById('toast');
-  el.textContent = msg; el.className = 'toast show '+(type||'');
-  setTimeout(()=>el.classList.remove('show'),3000);
+  el.textContent = (type==='success'?'✓ ':type==='error'?'✕ ':'')+msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
 }
 
-// ─── STATS POLL ──────────────────────────────────────────────────────────────
-async function fetchStats(){
+/* ══════════════════════════════════════════════════
+   HTML ESCAPE
+══════════════════════════════════════════════════ */
+function esc(s){
+  return String(s||'')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+/* ══════════════════════════════════════════════════
+   STATS
+══════════════════════════════════════════════════ */
+async function loadStats(){
+  clearTimeout(statsTimer);
   try{
     const r = await fetch('/api/stats');
     const d = await r.json();
-    animateNum('st-servers', d.servers);
-    animateNum('st-users', d.users);
-    animateNum('st-cmds', d.commands);
-    animateNum('st-dms', d.dm_count);
+    rawStats = d;
 
-    if(d.bot_name){
-      document.getElementById('sidebarName').textContent = d.bot_name;
-      document.getElementById('botName').textContent = d.bot_name;
-      document.getElementById('botTag').textContent = 'Discord Bot • ' + d.servers + ' servers';
-      document.getElementById('botCard').style.display = '';
-      if(d.bot_avatar){
-        const av = document.getElementById('botAv');
-        av.src = d.bot_avatar;
-        document.getElementById('sidebarAv').src = d.bot_avatar;
-      }
+    // Stats cards
+    animNum('statServers', d.guilds||0);
+    animNum('statMembers', d.members||0);
+    animNum('statCmds', d.commands||0);
+
+    // Bot profile
+    const av = document.getElementById('heroAv');
+    if(d.avatar){
+      av.src = d.avatar;
+      av.style.display = '';
     }
-    if(d.servers_list && d.servers_list.length){
-      renderDashServers(d.servers_list.slice(0,8));
-      allServersData = d.servers_list;
-      renderAllServers(allServersData);
-      document.getElementById('serverCount').textContent = d.servers_list.length + ' servers where bot is active';
+    const bn = document.getElementById('heroName');
+    if(d.name) { bn.textContent = d.name; document.getElementById('botName').textContent = d.name; }
+    const bs = document.getElementById('heroSub');
+    if(d.guilds !== undefined) bs.textContent = `Discord Bot • ${d.guilds} servers`;
+
+    // Servers
+    if(d.guilds_list){
+      rawServers = d.guilds_list;
+      renderServers(rawServers, 'serverGrid');
+      renderServers(rawServers, 'serverGrid2');
+      document.getElementById('svCount').textContent = rawServers.length + ' guilds';
+      document.getElementById('svCount2').textContent = rawServers.length + ' guilds';
     }
-  }catch(e){}
+  } catch(e){}
+  statsTimer = setTimeout(loadStats, 8000);
 }
 
-async function fetchPCStatus(){
-  try{
-    const r = await fetch('/api/pc-status');
-    const d = await r.json();
-    renderPCStatus(d);
-  }catch(e){}
-}
-
-function startPolling(){
-  fetchStats();
-  fetchPCStatus();
-  clearInterval(statsPollTimer);
-  statsPollTimer = setInterval(fetchStats, 8000);
-  setInterval(fetchPCStatus, 15000);
-}
-
-// ─── ANIMATE NUMBER ───────────────────────────────────────────────────────────
-function animateNum(id, target){
+function animNum(id, target){
   const el = document.getElementById(id);
+  if(!el) return;
   const current = parseInt(el.textContent)||0;
-  if(isNaN(target)) return;
+  if(current === target){ el.textContent = target; return; }
   const diff = target - current;
-  if(diff===0) return;
   const steps = 20;
   let step = 0;
-  const interval = setInterval(()=>{
+  const timer = setInterval(()=>{
     step++;
-    el.textContent = Math.round(current + diff*(step/steps));
-    if(step>=steps){ el.textContent=target; clearInterval(interval); }
-  }, 30);
+    const val = Math.round(current + diff*(step/steps));
+    el.textContent = val;
+    if(step>=steps){ el.textContent=target; clearInterval(timer); }
+  }, 20);
 }
 
-// ─── RENDER SERVERS ───────────────────────────────────────────────────────────
-function serverCardHTML(sv){
-  const icon = sv.icon
-    ? `<img src="${sv.icon}" onerror="this.parentElement.innerHTML='🌐'">`
-    : '🌐';
-  const members = sv.members ? sv.members.toLocaleString() : '0';
-  return `<div class="server-card">
-    <div class="sv-icon">${icon}</div>
-    <div class="sv-info">
-      <div class="sv-name">${escHtml(sv.name)}</div>
-      <div class="sv-meta">ID: ${sv.id}</div>
-    </div>
-    <div class="sv-members">👥 ${members}</div>
-  </div>`;
+/* ══════════════════════════════════════════════════
+   PING
+══════════════════════════════════════════════════ */
+async function updatePing(){
+  const t0 = Date.now();
+  try{
+    await fetch('/api/stats');
+    const ms = Date.now()-t0;
+    const el = document.getElementById('pingVal');
+    if(el){
+      el.textContent = ms;
+      el.style.color = ms<150?'var(--green)':ms<400?'var(--gold)':'var(--r2)';
+    }
+  }catch(e){}
 }
 
-function renderDashServers(list){
-  const el = document.getElementById('dashServers');
+/* ══════════════════════════════════════════════════
+   SERVER RENDER
+══════════════════════════════════════════════════ */
+function renderServers(list, gridId){
+  const el = document.getElementById(gridId);
   if(!list||!list.length){
-    el.innerHTML = '<div class="empty"><div class="empty-icon">🌐</div><div class="empty-text">No servers yet</div></div>';
+    el.innerHTML = `<div class="empty">
+      <div class="empty-emoji">🌐</div>
+      <div class="empty-text">No servers found</div>
+    </div>`;
     return;
   }
-  el.innerHTML = list.map(serverCardHTML).join('');
-}
-
-function renderAllServers(list){
-  const el = document.getElementById('allServers');
-  if(!list||!list.length){
-    el.innerHTML = '<div class="empty"><div class="empty-icon">🌐</div><div class="empty-text">No servers</div></div>';
-    return;
-  }
-  el.innerHTML = list.map(serverCardHTML).join('');
-}
-
-function filterServers(q){
-  if(!allServersData.length) return;
-  const filtered = q ? allServersData.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())) : allServersData;
-  renderAllServers(filtered);
-}
-
-// ─── PC STATUS ────────────────────────────────────────────────────────────────
-function renderPCStatus(list){
-  const el = document.getElementById('pcGrid');
-  if(!list||!list.length){
-    el.innerHTML = '<div class="empty"><div class="empty-icon">🖥️</div><div class="empty-text">No PC instances</div></div>';
-    return;
-  }
-  el.innerHTML = list.map(pc=>{
-    const badge = pc.is_active
-      ? `<span class="pc-badge-active">⚡ Active</span>`
-      : pc.status==='online'
-        ? `<span class="pc-badge-online">● Online</span>`
-        : `<span class="pc-badge-offline">○ Offline</span>`;
-    const lastSeen = pc.last_seen < 60 ? `${pc.last_seen}s ago` : `${Math.round(pc.last_seen/60)}m ago`;
-    return `<div class="pc-card">
-      <div class="pc-icon">🖥️</div>
-      <div class="pc-info">
-        <div class="pc-name">${escHtml(pc.name)}</div>
-        <div class="pc-status">Last seen: ${lastSeen}</div>
+  el.innerHTML = list.map(g=>{
+    const icon = g.icon
+      ? `<img src="${esc(g.icon)}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='🌐'">`
+      : '🌐';
+    return `<div class="sv-card">
+      <div class="sv-icon">${icon}</div>
+      <div class="sv-info">
+        <div class="sv-name">${esc(g.name||'Unknown')}</div>
+        <div class="sv-id">ID: ${esc(g.id||'')}</div>
       </div>
-      ${badge}
+      <div class="sv-badge">👥 ${g.members||0}</div>
     </div>`;
   }).join('');
 }
 
-// ─── DM SYSTEM ───────────────────────────────────────────────────────────────
-let rawDmData = {};
+function filterServers(q){
+  if(!rawServers.length) return;
+  if(!q){ renderServers(rawServers,'serverGrid2'); return; }
+  const f = rawServers.filter(g=>
+    (g.name||'').toLowerCase().includes(q.toLowerCase())||
+    String(g.id||'').includes(q)
+  );
+  renderServers(f,'serverGrid2');
+}
 
+/* ══════════════════════════════════════════════════
+   PC STATUS
+══════════════════════════════════════════════════ */
+async function loadPcStatus(){
+  try{
+    const r = await fetch('/api/pc-status');
+    const d = await r.json();
+    const grid = document.getElementById('pcGrid');
+    const pcs = d.instances||[];
+    if(!pcs.length){
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+        <div class="empty-emoji">🖥️</div>
+        <div class="empty-text">No PC instances</div>
+        <div class="empty-sub">No PCs registered yet</div>
+      </div>`;
+      return;
+    }
+    grid.innerHTML = pcs.map(pc=>{
+      const st = pc.status==='active'?'pc-status-active':pc.status==='online'?'pc-status-online':'pc-status-offline';
+      const label = pc.status==='active'?'🔴 Active':pc.status==='online'?'🟢 Online':'⚫ Offline';
+      return `<div class="pc-card">
+        <div class="pc-icon">🖥️</div>
+        <div class="pc-info">
+          <div class="pc-name">${esc(pc.name||pc.id||'PC')}</div>
+          <div class="pc-sub">${esc(pc.last_seen||'Unknown')}</div>
+        </div>
+        <div class="${st}">${label}</div>
+      </div>`;
+    }).join('');
+  }catch(e){
+    document.getElementById('pcGrid').innerHTML=`<div class="empty" style="grid-column:1/-1">
+      <div class="empty-emoji">🖥️</div><div class="empty-text">No PC instances</div>
+    </div>`;
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   DM SYSTEM
+══════════════════════════════════════════════════ */
 async function loadDMs(){
+  clearTimeout(dmTimer);
   try{
     const r = await fetch('/api/dms');
     const d = await r.json();
-    rawDmData = d;
-    renderDMList(d);
+    rawDms = d;
+    renderDmList(d);
     if(activeDmUid && d[activeDmUid]){
-      renderMessages(d[activeDmUid].messages);
+      renderMessages(d[activeDmUid].messages||[]);
     }
     const count = Object.keys(d).length;
     const badge = document.getElementById('dmBadge');
-    const bnBadge = document.getElementById('bnDmBadge');
-    if(count > 0){
-      badge.textContent = count; badge.style.display = '';
-      bnBadge.textContent = count; bnBadge.style.display = '';
+    const bnb = document.getElementById('bnDmBadge');
+    if(count>0){
+      badge.textContent=count; badge.style.display='';
+      bnb.textContent=count; bnb.style.display='';
+      animNum('statDMs', count);
     } else {
-      badge.style.display = 'none';
-      bnBadge.style.display = 'none';
+      badge.style.display='none';
+      bnb.style.display='none';
+      animNum('statDMs', 0);
     }
   }catch(e){}
-  clearTimeout(dmPollTimer);
-  dmPollTimer = setTimeout(loadDMs, 3000);
+  dmTimer = setTimeout(loadDMs, 3000);
 }
 
-function renderDMList(data){
+function renderDmList(data){
   const el = document.getElementById('dmList');
-  const keys = Object.keys(data);
+  const keys = Object.keys(data||{});
   if(!keys.length){
-    el.innerHTML = `<div class="empty" style="padding:30px 14px">
-      <div class="empty-icon">📭</div>
+    el.innerHTML = `<div class="empty" style="padding:40px 16px">
+      <div class="empty-emoji">📭</div>
       <div class="empty-text">No DMs yet</div>
       <div class="empty-sub">Messages appear here</div>
     </div>`;
     return;
   }
   el.innerHTML = keys.map(uid=>{
-    const conv = data[uid];
+    const conv = data[uid]||{};
     const u = conv.user||{};
     const msgs = conv.messages||[];
     const last = msgs[msgs.length-1]||{};
     const av = u.avatar
-      ? `<img src="${u.avatar}" onerror="this.parentElement.innerHTML='👤'">`
+      ? `<img src="${esc(u.avatar)}" loading="lazy" onerror="this.parentElement.innerHTML='👤'">`
       : '👤';
-    const preview = last.content ? (last.content.length>30?last.content.slice(0,30)+'…':last.content) : 'No messages';
-    const isActive = uid === activeDmUid ? ' active' : '';
-    return `<div class="dm-item${isActive}" onclick="openDmChat('${uid}')">
+    const preview = last.content
+      ? (last.content.length>32 ? last.content.slice(0,32)+'…' : last.content)
+      : 'No messages';
+    const active = uid===activeDmUid?' active':'';
+    return `<div class="dm-item${active}" onclick="openDmChat('${esc(uid)}')">
       <div class="dm-av">${av}</div>
-      <div class="dm-info">
-        <div class="dm-name">${escHtml(u.username||uid)}</div>
-        <div class="dm-preview">${escHtml(preview)}</div>
+      <div class="dm-item-info">
+        <div class="dm-uname">${esc(u.username||uid)}</div>
+        <div class="dm-preview">${esc(preview)}</div>
       </div>
       <div class="dm-meta">
-        <div class="dm-time">${last.time||''}</div>
+        <div class="dm-time">${esc(last.time||'')}</div>
       </div>
     </div>`;
   }).join('');
 }
 
 function filterDMs(q){
-  if(!rawDmData) return;
-  if(!q){ renderDMList(rawDmData); return; }
-  const filtered = {};
-  Object.keys(rawDmData).forEach(uid=>{
-    const u = rawDmData[uid].user||{};
+  if(!rawDms) return;
+  if(!q){ renderDmList(rawDms); return; }
+  const out={};
+  Object.keys(rawDms).forEach(uid=>{
+    const u=rawDms[uid].user||{};
     if((u.username||'').toLowerCase().includes(q.toLowerCase())||uid.includes(q)){
-      filtered[uid]=rawDmData[uid];
+      out[uid]=rawDms[uid];
     }
   });
-  renderDMList(filtered);
+  renderDmList(out);
 }
 
 function openDmChat(uid){
   activeDmUid = uid;
-  const conv = rawDmData[uid];
-  if(!conv) return;
+  const conv = rawDms[uid]||{};
   const u = conv.user||{};
 
-  document.getElementById('dmEmpty').style.display = 'none';
+  document.getElementById('dmEmptyState').style.display='none';
   document.getElementById('dmChatView').classList.add('show');
 
-  const hdrAv = document.getElementById('chatHdrAv');
-  hdrAv.innerHTML = u.avatar ? `<img src="${u.avatar}" onerror="this.parentElement.innerHTML='👤'">` : '👤';
+  const hav = document.getElementById('chatHdrAv');
+  hav.innerHTML = u.avatar
+    ? `<img src="${esc(u.avatar)}" onerror="this.parentElement.innerHTML='👤'">`
+    : '👤';
   document.getElementById('chatHdrName').textContent = u.username||uid;
   document.getElementById('chatHdrUid').textContent = 'ID: '+uid;
 
   renderMessages(conv.messages||[]);
 
-  // Mobile: show chat full screen
   if(window.innerWidth<=768){
-    document.getElementById('dmSidebar').classList.add('mobile-hidden');
+    document.getElementById('dmPanel').classList.add('mobile-hidden');
     document.getElementById('dmChat').classList.add('mobile-full');
   }
-
-  // Re-render list to update active state
-  renderDMList(rawDmData);
+  renderDmList(rawDms);
 }
 
 function closeDmChat(){
   activeDmUid = null;
-  document.getElementById('dmEmpty').style.display = '';
+  document.getElementById('dmEmptyState').style.display='';
   document.getElementById('dmChatView').classList.remove('show');
-  document.getElementById('dmSidebar').classList.remove('mobile-hidden');
+  document.getElementById('dmPanel').classList.remove('mobile-hidden');
   document.getElementById('dmChat').classList.remove('mobile-full');
 }
 
 function renderMessages(msgs){
   const el = document.getElementById('dmMsgs');
   if(!msgs||!msgs.length){
-    el.innerHTML = '<div class="empty"><div class="empty-icon">💬</div><div class="empty-text">No messages yet</div></div>';
+    el.innerHTML=`<div class="empty">
+      <div class="empty-emoji">💬</div>
+      <div class="empty-text">No messages yet</div>
+    </div>`;
     return;
   }
   el.innerHTML = msgs.map(m=>{
-    const isSent = m.direction==='sent';
+    const sent = m.direction==='sent';
     const av = m.avatar
-      ? `<img src="${m.avatar}" onerror="this.parentElement.innerHTML='${isSent?'🤖':'👤'}'">` 
-      : (isSent?'🤖':'👤');
-    return `<div class="msg-row ${isSent?'sent':'received'}">
+      ? `<img src="${esc(m.avatar)}" onerror="this.parentElement.innerHTML='${sent?'🤖':'👤'}'">` 
+      : (sent?'🤖':'👤');
+    return `<div class="msg-row ${sent?'sent':'received'}">
       <div class="msg-av-sm">${av}</div>
-      <div class="msg-group">
-        <div class="msg-meta ${isSent?'sent':''}">${isSent?'DARK INFINITE':escHtml(m.username||'User')} · ${m.time||''}</div>
-        <div class="msg-bubble">${escHtml(m.content||'')}</div>
+      <div class="msg-body">
+        <div class="msg-meta">${sent?'DARK INFINITE':esc(m.username||'User')} · ${esc(m.time||'')}</div>
+        <div class="msg-bubble">${esc(m.content||'')}</div>
       </div>
     </div>`;
   }).join('');
@@ -1126,60 +1654,61 @@ function renderMessages(msgs){
 async function sendDM(){
   const input = document.getElementById('dmInput');
   const content = input.value.trim();
-  if(!content || !activeDmUid) return;
-  input.value = '';
+  if(!content||!activeDmUid) return;
+  input.value='';
   try{
-    const r = await fetch('/api/send-dm', {
+    const r = await fetch('/api/send-dm',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({user_id:activeDmUid, content})
     });
     const d = await r.json();
     if(d.ok) loadDMs();
-    else toast('Failed to send: '+(d.error||'unknown'), 'error');
+    else toast('Failed: '+(d.error||'unknown'), 'error');
   }catch(e){ toast('Network error', 'error'); }
 }
 
-// ─── UTILS ────────────────────────────────────────────────────────────────────
-function escHtml(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* ══════════════════════════════════════════════════
+   REFRESH ALL
+══════════════════════════════════════════════════ */
+function refreshAll(){
+  loadStats();
+  updatePing();
+  if(currentPage==='dms') loadDMs();
+  if(currentPage==='pc') loadPcStatus();
+  toast('Refreshed!', 'success');
 }
 
-// ─── PING DISPLAY ─────────────────────────────────────────────────────────────
-async function updatePing(){
-  const t0 = Date.now();
-  try{
-    await fetch('/api/stats');
-    const ms = Date.now() - t0;
-    const el = document.getElementById('pingVal');
-    if(el){ el.textContent = ms; el.style.color = ms<150?'var(--green)':ms<400?'var(--gold)':'var(--red2)'; }
-  }catch(e){}
-}
-
-// ─── PWA INSTALL ──────────────────────────────────────────────────────────────
-window.addEventListener('beforeinstallprompt', e => {
+/* ══════════════════════════════════════════════════
+   PWA
+══════════════════════════════════════════════════ */
+window.addEventListener('beforeinstallprompt', e=>{
   e.preventDefault();
   pwaPrompt = e;
-  setTimeout(() => document.getElementById('installBanner').classList.add('show'), 3000);
+  setTimeout(()=>document.getElementById('installBanner').classList.add('show'), 4000);
 });
-document.getElementById('installBtn').addEventListener('click', async () => {
+
+document.getElementById('installBtn').addEventListener('click', async()=>{
   if(!pwaPrompt) return;
   pwaPrompt.prompt();
   const r = await pwaPrompt.userChoice;
-  if(r.outcome==='accepted') toast('✓ App installed!', 'success');
+  if(r.outcome==='accepted') toast('App installed!', 'success');
   document.getElementById('installBanner').classList.remove('show');
   pwaPrompt = null;
 });
 
-// ─── SERVICE WORKER ───────────────────────────────────────────────────────────
+/* Service Worker */
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
 }
 
-// ─── INIT ─────────────────────────────────────────────────────────────────────
-startPolling();
+/* ══════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════ */
+loadStats();
+loadDMs();
 updatePing();
-setInterval(updatePing, 15000);
+setInterval(updatePing, 12000);
 </script>
 </body>
 </html>
