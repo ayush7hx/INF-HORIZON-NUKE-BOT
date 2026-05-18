@@ -969,6 +969,7 @@ body{
 }
 </style>
 </head>
+<script id="init-data" type="application/json">{{ init_json | safe }}</script>
 <body>
 
 <div class="bg-mesh"></div>
@@ -1273,8 +1274,13 @@ body{
 
 <script>
 /* ══════════════════════════════════════════════════
-   STATE
+   STATE — pre-seeded from server-side render
 ══════════════════════════════════════════════════ */
+const _INIT = (function(){
+  try{ return JSON.parse(document.getElementById('init-data').textContent); }
+  catch(e){ return {servers:0,users:0,commands:0,dm_count:0,bot_name:'DARK INFINITE',bot_avatar:'',servers_list:[]}; }
+})();
+
 let rawStats = null;
 let rawDms = null;
 let rawServers = [];
@@ -1404,29 +1410,39 @@ async function loadStats(){
     const d = await r.json();
     rawStats = d;
 
+    // ── API field map: servers/users/bot_name/bot_avatar/servers_list ──
+    const numServers = d.servers  ?? d.guilds  ?? 0;
+    const numUsers   = d.users    ?? d.members ?? 0;
+    const numCmds    = d.commands ?? 0;
+    const botAvatar  = d.bot_avatar ?? d.avatar ?? '';
+    const botName    = d.bot_name   ?? d.name   ?? 'DARK INFINITE';
+    const serverList = d.servers_list ?? d.guilds_list ?? [];
+
     // Stats cards
-    animNum('statServers', d.guilds||0);
-    animNum('statMembers', d.members||0);
-    animNum('statCmds', d.commands||0);
+    animNum('statServers', numServers);
+    animNum('statMembers', numUsers);
+    animNum('statCmds',    numCmds);
 
-    // Bot profile
-    const av = document.getElementById('heroAv');
-    if(d.avatar){
-      av.src = d.avatar;
-      av.style.display = '';
+    // Bot profile hero card
+    if(botAvatar){
+      const av = document.getElementById('heroAv');
+      av.src = botAvatar; av.style.display = '';
+      document.getElementById('heroAvFb').style.display = 'none';
+      // also update sidebar avatar
+      const sav = document.getElementById('botAv');
+      if(sav){ sav.src = botAvatar; }
     }
-    const bn = document.getElementById('heroName');
-    if(d.name) { bn.textContent = d.name; document.getElementById('botName').textContent = d.name; }
-    const bs = document.getElementById('heroSub');
-    if(d.guilds !== undefined) bs.textContent = `Discord Bot • ${d.guilds} servers`;
+    document.getElementById('heroName').textContent = botName;
+    document.getElementById('botName').textContent  = botName;
+    document.getElementById('heroSub').textContent  = `Discord Bot • ${numServers} server${numServers!==1?'s':''}`;
 
-    // Servers
-    if(d.guilds_list){
-      rawServers = d.guilds_list;
+    // Servers grid
+    if(serverList.length > 0 || numServers === 0){
+      rawServers = serverList;
       renderServers(rawServers, 'serverGrid');
       renderServers(rawServers, 'serverGrid2');
-      document.getElementById('svCount').textContent = rawServers.length + ' guilds';
-      document.getElementById('svCount2').textContent = rawServers.length + ' guilds';
+      document.getElementById('svCount').textContent  = rawServers.length + ' guild' + (rawServers.length!==1?'s':'');
+      document.getElementById('svCount2').textContent = rawServers.length + ' guild' + (rawServers.length!==1?'s':'');
     }
   } catch(e){}
   statsTimer = setTimeout(loadStats, 8000);
@@ -1753,8 +1769,48 @@ if('serviceWorker' in navigator){
 }
 
 /* ══════════════════════════════════════════════════
-   INIT
+   INIT — render pre-loaded data instantly, then poll
 ══════════════════════════════════════════════════ */
+function initFromServer(){
+  const d = _INIT;
+  const numServers = d.servers  || 0;
+  const numUsers   = d.users    || 0;
+  const numCmds    = d.commands || 0;
+  const botAvatar  = d.bot_avatar || '';
+  const botName    = d.bot_name   || 'DARK INFINITE';
+  const serverList = d.servers_list || [];
+
+  // Immediately set stat numbers (no animation on first load)
+  document.getElementById('statServers').textContent = numServers;
+  document.getElementById('statMembers').textContent = numUsers;
+  document.getElementById('statCmds').textContent    = numCmds;
+  document.getElementById('statDMs').textContent     = d.dm_count || 0;
+
+  // Bot profile
+  if(botAvatar){
+    const av = document.getElementById('heroAv');
+    av.src = botAvatar; av.style.display = '';
+    document.getElementById('heroAvFb').style.display = 'none';
+    const sav = document.getElementById('botAv');
+    if(sav){ sav.src = botAvatar; }
+  }
+  document.getElementById('heroName').textContent = botName;
+  document.getElementById('botName').textContent  = botName;
+  document.getElementById('heroSub').textContent  = `Discord Bot • ${numServers} server${numServers!==1?'s':''}`;
+
+  // Render servers immediately
+  rawServers = serverList;
+  renderServers(rawServers, 'serverGrid');
+  renderServers(rawServers, 'serverGrid2');
+  const label = rawServers.length + ' guild' + (rawServers.length!==1?'s':'');
+  document.getElementById('svCount').textContent  = label;
+  document.getElementById('svCount2').textContent = label;
+}
+
+// Render instantly from server-injected data
+initFromServer();
+
+// Then keep polling for live updates
 loadStats();
 loadDMs();
 updatePing();

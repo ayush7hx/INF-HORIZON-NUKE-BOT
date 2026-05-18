@@ -114,8 +114,54 @@ def add_headers(response):
 
 @app.route('/')
 def home():
-    from flask import render_template
-    return render_template('dashboard.html')
+    from flask import render_template, make_response
+    import json as _json
+
+    # Build initial data to inject into the template (instant render, no JS wait)
+    _dm_lock  = globals().get('dm_lock')
+    _dm_store = globals().get('dm_store', {})
+    dm_count  = 0
+    if _dm_lock:
+        with _dm_lock:
+            dm_count = len(_dm_store)
+
+    init_data = {
+        'bot_name':    'DARK INFINITE',
+        'bot_avatar':  '',
+        'servers':     0,
+        'users':       0,
+        'commands':    0,
+        'dm_count':    dm_count,
+        'servers_list': []
+    }
+
+    c = globals().get('client')
+    if c and c.is_ready() and c.user:
+        servers_list = []
+        for g in c.guilds:
+            icon_url = str(g.icon.url) if g.icon else None
+            servers_list.append({
+                'id':      str(g.id),
+                'name':    g.name,
+                'members': g.member_count or 0,
+                'icon':    icon_url
+            })
+        init_data.update({
+            'bot_name':    str(c.user),
+            'bot_avatar':  str(c.user.display_avatar.url),
+            'servers':     len(c.guilds),
+            'users':       sum(g.member_count or 0 for g in c.guilds),
+            'commands':    len(list(c.commands)),
+            'servers_list': servers_list
+        })
+
+    resp = make_response(render_template(
+        'dashboard.html',
+        init_json=_json.dumps(init_data)
+    ))
+    resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    resp.headers['Pragma'] = 'no-cache'
+    return resp
 
 @app.route('/api/dms')
 def api_dms():
