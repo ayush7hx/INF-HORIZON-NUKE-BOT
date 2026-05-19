@@ -98,8 +98,17 @@ class Errors(Cog):
       return
 
     if isinstance(error, discord.HTTPException):
+      print(f"[HTTPException] cmd={ctx.command} guild={getattr(ctx.guild,'id','DM')} err={error}")
       return
 
     if isinstance(error, commands.CommandInvokeError):
+      original = error.original
+      print(f"[CommandInvokeError] cmd={ctx.command} guild={getattr(ctx.guild,'id','DM')} err={original!r}")
+      import traceback
+      traceback.print_exception(type(original), original, original.__traceback__)
+      try:
+        await ctx.reply(f"❌ An error occurred: `{original}`", delete_after=15)
+      except Exception:
+        pass
       return
 

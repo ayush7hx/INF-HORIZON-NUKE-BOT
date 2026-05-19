@@ -2,7 +2,7 @@ import os
 os.system("")
 import sys
 
-# ── Load .env file — overrides stale Replit secrets if present ───────────────
+# ── Load .env file — only fills in values NOT already set by Replit secrets ──
 _env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')
 if os.path.exists(_env_path):
     with open(_env_path, 'r', encoding='utf-8') as _ef:
@@ -10,7 +10,7 @@ if os.path.exists(_env_path):
             _line = _line.strip()
             if _line and not _line.startswith('#') and '=' in _line:
                 _k, _v = _line.split('=', 1)
-                os.environ[_k.strip()] = _v.strip()   # override, not setdefault
+                os.environ.setdefault(_k.strip(), _v.strip())  # Replit secret wins
 
 try:
     import fcntl
