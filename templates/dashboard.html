@@ -956,9 +956,37 @@ body{
   .server-grid{grid-template-columns:1fr}
   .toast{bottom:calc(var(--bn-h) + 12px);right:12px;left:12px;max-width:100%}
   .dm-layout{flex-direction:column}
-  .dm-panel{width:100%;min-width:0;border-right:none;border-bottom:1px solid var(--bdr);max-height:50vh}
-  .dm-panel.mobile-hidden{display:none}
-  .dm-chat.mobile-full{display:flex!important}
+  .dm-panel{width:100%;min-width:0;border-right:none;border-bottom:1px solid var(--bdr);max-height:40vh}
+  .dm-panel.mobile-hidden{display:none!important}
+
+  /* Full-screen chat on mobile — fixed so keyboard never hides input */
+  .dm-chat.mobile-full{
+    display:flex!important;
+    flex-direction:column;
+    position:fixed;
+    top:58px;          /* below mobile header */
+    left:0;right:0;
+    bottom:var(--bn-h);/* above bottom nav */
+    height:auto!important;
+    z-index:60;
+    background:var(--bg);
+    overflow:hidden;
+  }
+  .dm-chat.mobile-full .dm-chat-view{
+    height:100%!important;
+    display:flex!important;
+    flex-direction:column;
+  }
+  .dm-chat.mobile-full .dm-msgs{
+    flex:1;min-height:0;overflow-y:auto;
+  }
+  /* Stick input to bottom — survives iOS keyboard */
+  .dm-chat.mobile-full .dm-input-area{
+    position:sticky;
+    bottom:0;
+    flex-shrink:0;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  }
   .dm-chat-back{display:flex}
   #installBanner{bottom:calc(var(--bn-h) + 8px)}
 }

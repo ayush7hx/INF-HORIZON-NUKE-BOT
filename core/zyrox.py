@@ -50,13 +50,20 @@ class zyrox(commands.AutoShardedBot):
     async def process_commands(self, message):
         if message.author.bot:
             return
+        # Skip attachment-only messages (no text content) — nothing to parse as command
+        content = message.content or ''
+        if not content.strip() and not message.content:
+            return
         mid = message.id
         if mid in self._processed_messages:
             return
         self._processed_messages.add(mid)
-        if len(self._processed_messages) > 2000:
-            self._processed_messages = set(list(self._processed_messages)[-1000:])
-        await super().process_commands(message)
+        if len(self._processed_messages) > 5000:
+            self._processed_messages = set(list(self._processed_messages)[-2000:])
+        try:
+            await super().process_commands(message)
+        except Exception as e:
+            print(f"[process_commands] Error on msg {mid}: {e}")
 
     async def setup_hook(self):
         await self.load_extensions()
