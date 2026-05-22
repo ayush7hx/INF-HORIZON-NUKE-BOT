@@ -56,6 +56,7 @@ from .commands.fastgreet import FastGreet
 from .commands.counting import Counting
 from .commands.j2c import JoinToCreate
 from .commands.ai import AI 
+from .commands.manager247 import Manager247
 from .commands.dms import StaffDMCog
 from .commands.booster import Booster
 from .commands.leveling import Leveling
@@ -241,6 +242,7 @@ async def setup(bot: zyrox):
   await bot.add_cog(Jail(bot))
   await bot.add_cog(JoinToCreate(bot))
   await bot.add_cog(AI(bot))
+  await bot.add_cog(Manager247(bot))
   await bot.add_cog(AlwaysOn(bot))
   await bot.add_cog(StaffDMCog(bot))
   await bot.add_cog(Leveling(bot))

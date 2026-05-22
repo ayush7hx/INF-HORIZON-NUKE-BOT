@@ -615,6 +615,30 @@ Support server: https://discord.gg/S5DDGwfWP6"""
                 })
 
 
+            if guild_id :
+                try :
+                    import aiosqlite as _aiosqlite
+                    async with _aiosqlite .connect ("db/manager247.db")as _db :
+                        _auto =await _db .execute (
+                        "SELECT content FROM manager247_knowledge WHERE guild_id = ? AND type = 'auto'",(guild_id ,))
+                        _auto_row =await _auto .fetchone ()
+                        _manual =await _db .execute (
+                        "SELECT content FROM manager247_knowledge WHERE guild_id = ? AND type = 'manual'",(guild_id ,))
+                        _manual_row =await _manual .fetchone ()
+                    _knowledge_parts =[]
+                    if _auto_row :
+                        _knowledge_parts .append (_auto_row [0 ])
+                    if _manual_row :
+                        _knowledge_parts .append (f"COMMUNITY INFO (set by owner):\n{_manual_row[0]}")
+                    if _knowledge_parts :
+                        system_context .append ({
+                        "role":"system",
+                        "content":f"SERVER KNOWLEDGE (use this to answer questions about this server):\n\n{''.join(_knowledge_parts)}"
+                        })
+                except Exception :
+                    pass
+
+
             if history :
                 system_context .append ({
                 "role":"system",
