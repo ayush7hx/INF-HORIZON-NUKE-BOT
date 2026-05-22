@@ -95,6 +95,10 @@ class AntiMassMention(commands.Cog):
                     timeout_duration = discord.utils.utcnow() + timedelta(minutes=3)
                     await user.edit(timed_out_until=timeout_duration, reason=reason)
                     action_taken = "Muted for 3 minutes"
+                elif punishment == "Timeout":
+                    timeout_duration = discord.utils.utcnow() + timedelta(minutes=10)
+                    await user.edit(timed_out_until=timeout_duration, reason=reason)
+                    action_taken = "Timed out for 10 minutes"
                 elif punishment == "Kick":
                     await user.kick(reason=reason)
                     action_taken = "Kicked"

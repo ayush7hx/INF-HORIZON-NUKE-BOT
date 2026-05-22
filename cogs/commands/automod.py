@@ -356,7 +356,7 @@ class Automod(commands.Cog):
             await interaction.response.send_message("You selected: " + ", ".join(selected_events))
 
             punishment_buttons = discord.ui.View()
-            for punishment in ["Mute", "Kick", "Ban"]:
+            for punishment in ["Mute", "Kick", "Ban", "Timeout"]:
                 button = discord.ui.Button(label=punishment, style=discord.ButtonStyle.danger)
 
                 async def punishment_callback(button_interaction, selected_events=selected_events, punishment=punishment):
