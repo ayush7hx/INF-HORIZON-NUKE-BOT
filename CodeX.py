@@ -350,27 +350,6 @@ async def on_ready():
     client.loop.create_task(_catch_up_offline_dms())
 
 
-    # ── Set bot avatar on startup ──────────────────────────────────────────
-    try:
-        _avatar_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'bot_avatar.jpg')
-        _avatar_hash_path = _avatar_path + '.hash'
-        import hashlib as _hl
-        with open(_avatar_path, 'rb') as _af:
-            _avatar_bytes = _af.read()
-        _new_hash = _hl.md5(_avatar_bytes).hexdigest()
-        _old_hash = ''
-        if os.path.exists(_avatar_hash_path):
-            with open(_avatar_hash_path) as _hf:
-                _old_hash = _hf.read().strip()
-        if _new_hash != _old_hash:
-            await client.user.edit(avatar=_avatar_bytes)
-            with open(_avatar_hash_path, 'w') as _hf:
-                _hf.write(_new_hash)
-            print("[Avatar] Bot DP updated successfully!")
-        else:
-            print("[Avatar] DP already up to date.")
-    except Exception as _ae:
-        print(f"[Avatar] Could not update DP: {_ae}")
 
 
 @client.event
