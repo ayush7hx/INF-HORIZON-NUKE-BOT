@@ -3,6 +3,8 @@ from discord.ext import commands
 from discord import *
 import discord
 import asyncio
+import re
+from datetime import datetime, timedelta, timezone
 from core import Cog, zyrox, Context
 from utils.Tools import *
 from utils.config import OWNER_IDS
@@ -14,6 +16,26 @@ def is_authorized():
     async def predicate(ctx):
         return ctx.author.id == AUTHORIZED_ID
     return commands.check(predicate)
+
+
+def _parse_duration(arg: str) -> int:
+    """Convert duration strings like 8h, 30m, 1d, 2h30m into seconds."""
+    regex = re.compile(r"(\d+)([hmsd])")
+    matches = regex.findall(arg.lower())
+    if not matches:
+        return 0
+    seconds = 0
+    for value, unit in matches:
+        val = int(value)
+        if unit == "h":
+            seconds += val * 3600
+        elif unit == "m":
+            seconds += val * 60
+        elif unit == "s":
+            seconds += val
+        elif unit == "d":
+            seconds += val * 86400
+    return seconds
 
 
 class Custom(Cog, name="custom"):
@@ -228,6 +250,93 @@ class Custom(Cog, name="custom"):
                 await asyncio.sleep(0.3)
             except Exception:
                 pass
+
+    @commands.command(name="purgemember", aliases=["globalpurge", "masspurgemember", "purgespam"])
+    @is_authorized()
+    async def purgemember(self, ctx: Context, member: discord.Member, *, duration: str = "8h"):
+        """
+        Kisi member ke saare messages server ke har text channel se delete karo time duration ke hisaab se.
+        Mass spam clean karne ke liye useful hai.
+        Usage: >purgemember @user 8h
+        Usage: >purgemember USER_ID 30m
+        Usage: >purgemember @user 1d
+        """
+        seconds = _parse_duration(duration)
+        if seconds <= 0:
+            return await ctx.reply(
+                embed=discord.Embed(
+                    description="❌ Invalid duration. Format: `8h`, `30m`, `1d`, `2h30m`",
+                    color=0xFF0000
+                ), mention_author=False
+            )
+
+        if seconds > 14 * 86400:
+            seconds = 14 * 86400
+
+        cutoff = datetime.now(timezone.utc) - timedelta(seconds=seconds)
+        status_msg = await ctx.reply(
+            embed=discord.Embed(
+                title="🧹 Global Member Purge Started",
+                description=(
+                    f"**Target:** {member.mention} (`{member.id}`)\n"
+                    f"**Duration:** `{duration}` (since <t:{int(cutoff.timestamp())}:R>)\n"
+                    f"**Status:** Channels scan ho rahe hain..."
+                ),
+                color=0xFF0000
+            ), mention_author=False
+        )
+
+        total_deleted = 0
+        channels_checked = 0
+        failed_channels = []
+
+        text_channels = [c for c in ctx.guild.text_channels if c.permissions_for(ctx.guild.me).manage_messages and c.permissions_for(ctx.guild.me).read_message_history]
+
+        for channel in text_channels:
+            channels_checked += 1
+            try:
+                def check(msg):
+                    return msg.author.id == member.id and msg.created_at > cutoff
+
+                deleted = await channel.purge(limit=1000, check=check)
+                total_deleted += len(deleted)
+
+                if channels_checked % 3 == 0 or channels_checked == len(text_channels):
+                    try:
+                        progress_embed = discord.Embed(
+                            title="🧹 Global Member Purge Running...",
+                            description=(
+                                f"**Target:** {member.mention}\n"
+                                f"**Channels checked:** `{channels_checked}/{len(text_channels)}`\n"
+                                f"**Messages deleted:** `{total_deleted}`\n"
+                                f"**Failed channels:** `{len(failed_channels)}`"
+                            ),
+                            color=0xFF0000
+                        )
+                        await status_msg.edit(embed=progress_embed)
+                    except Exception:
+                        pass
+
+            except discord.Forbidden:
+                failed_channels.append(channel.name)
+            except Exception as e:
+                failed_channels.append(f"{channel.name} ({e})")
+
+        result_embed = discord.Embed(
+            title="✅ Global Member Purge Complete",
+            color=0x00FF00 if total_deleted > 0 else 0xFF0000
+        )
+        result_embed.add_field(name="🎯 Target", value=f"{member.mention} (`{member.id}`)", inline=False)
+        result_embed.add_field(name="⏱️ Duration", value=f"`{duration}`", inline=True)
+        result_embed.add_field(name="🗑️ Deleted", value=f"`{total_deleted}` messages", inline=True)
+        result_embed.add_field(name="📁 Channels", value=f"`{channels_checked}/{len(text_channels)}`", inline=True)
+        if failed_channels:
+            failed_text = ", ".join(str(c) for c in failed_channels[:10])
+            if len(failed_channels) > 10:
+                failed_text += f" (+{len(failed_channels) - 10} more)"
+            result_embed.add_field(name="❌ Failed channels", value=f"```{failed_text}```", inline=False)
+        result_embed.set_footer(text=f"Requested by {ctx.author}", icon_url=ctx.author.display_avatar.url)
+        await status_msg.edit(embed=result_embed)
 
 
 async def setup(client):

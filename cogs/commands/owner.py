@@ -15,6 +15,7 @@ from core import Cog, zyrox, Context
 import sqlite3
 import os
 import requests
+import aiohttp
 import numpy as np
 from io import BytesIO
 from utils.config import OWNER_IDS
@@ -752,13 +753,16 @@ class Owner(commands.Cog):
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EMOJI_JSON = os.path.join(BASE_DIR, "data", "emojis.json")
+EMOJI_DIR = os.path.join(BASE_DIR, "data", "emojis")
 
 class EmojiSync(Cog, name="emojisync"):
 
     def __init__(self, client: zyrox):
         self.client = client
         self.emoji_file = EMOJI_JSON
+        self.emoji_dir = EMOJI_DIR
         os.makedirs(os.path.dirname(self.emoji_file), exist_ok=True)
+        os.makedirs(self.emoji_dir, exist_ok=True)
 
     def load_emojis(self):
         if os.path.exists(self.emoji_file):
@@ -772,6 +776,32 @@ class EmojiSync(Cog, name="emojisync"):
     def save_emojis(self, data: dict):
         with open(self.emoji_file, "w") as f:
             json.dump(data, f, indent=2)
+
+    async def download_emoji_images(self, guilds):
+        """Download all custom emoji images to data/emojis/ so the bot owns its own backups."""
+        downloaded = 0
+        skipped = 0
+        failed = 0
+        async with aiohttp.ClientSession() as session:
+            for guild in guilds:
+                for emoji in guild.emojis:
+                    ext = "gif" if emoji.animated else "png"
+                    path = os.path.join(self.emoji_dir, f"{emoji.name}_{emoji.id}.{ext}")
+                    if os.path.exists(path):
+                        skipped += 1
+                        continue
+                    try:
+                        async with session.get(str(emoji.url)) as resp:
+                            if resp.status == 200:
+                                with open(path, "wb") as f:
+                                    f.write(await resp.read())
+                                downloaded += 1
+                            else:
+                                failed += 1
+                    except Exception as e:
+                        print(f"[EmojiSync] Failed to download {emoji.name}: {e}")
+                        failed += 1
+        return downloaded, skipped, failed
 
     def _do_scan(self, guilds):
         saved = self.load_emojis()
@@ -799,7 +829,9 @@ class EmojiSync(Cog, name="emojisync"):
     async def on_ready(self):
         await self.client.wait_until_ready()
         saved, new_count = self._do_scan(self.client.guilds)
+        downloaded, skipped, failed = await self.download_emoji_images(self.client.guilds)
         print(f"[EmojiSync] Auto-scanned {len(self.client.guilds)} servers → {len(saved)} emojis saved to {self.emoji_file}")
+        print(f"[EmojiSync] Images: {downloaded} downloaded, {skipped} already saved, {failed} failed → {self.emoji_dir}")
 
     @commands.command(name="synchemoji", aliases=["syncemoji", "emojisync"])
     @commands.is_owner()
@@ -847,6 +879,7 @@ class EmojiSync(Cog, name="emojisync"):
                 }
 
         self.save_emojis(saved)
+        downloaded, skipped, failed = await self.download_emoji_images(guilds_to_scan)
 
         servers_text = f"**{guilds_to_scan[0].name}**" if server_id else f"**{len(guilds_to_scan)} servers**"
         embed = discord.Embed(
@@ -857,7 +890,10 @@ class EmojiSync(Cog, name="emojisync"):
         embed.add_field(name="Naye Emojis", value=f"`{new_count}`", inline=True)
         embed.add_field(name="Update Hue", value=f"`{updated_count}`", inline=True)
         embed.add_field(name="Total Saved", value=f"`{len(saved)}`", inline=True)
-        embed.set_footer(text="Ab >listemoji se emojis dekho ya >findemoji <naam> se dhundho")
+        embed.add_field(name="🖼️ New Images", value=f"`{downloaded}`", inline=True)
+        embed.add_field(name="🖼️ Already Saved", value=f"`{skipped}`", inline=True)
+        embed.add_field(name="🖼️ Failed", value=f"`{failed}`", inline=True)
+        embed.set_footer(text="Emoji images saved in data/emojis/ | >listemoji se list dekho")
         await ctx.reply(embed=embed, mention_author=False)
 
     @commands.command(name="listemoji", aliases=["emojis", "emlist"])
