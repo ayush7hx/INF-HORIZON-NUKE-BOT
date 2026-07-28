@@ -26,4 +26,3 @@ chess>=1.10.0
 python-dateutil>=2.8.2
 mcstatus>=11.0.0
 numpy>=1.26.0
-wavelink>=3.0.0

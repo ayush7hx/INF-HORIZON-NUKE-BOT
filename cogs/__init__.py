@@ -5,7 +5,6 @@ from colorama import Fore, Style, init
 
 from .commands.help import Help
 from .commands.general import General
-from .commands.music import Music
 from .commands.automod import Automod
 from .commands.welcome import Welcomer
 from .commands.fun import Fun
@@ -65,7 +64,6 @@ from .commands.verification import Verification
 from .commands.minecraft import Minecraft
 from .commands.encryption import encryption
 from .commands.calc import calculator
-from .commands.always_on import AlwaysOn
 from .commands.botlogs import BotLogs
 from .commands.dmrelay import DmRelay
 from .commands.joindm import joindm
@@ -95,7 +93,6 @@ from .zyrox.general import _general
 from .zyrox.automod import _automod 
 from .zyrox.moderation import _moderation
 #from .zyrox.inviteTracker import _inviteTracker
-from .zyrox.music import _music
 from .zyrox.fun import _fun
 from .zyrox.games import _games
 from .zyrox.ignore import _ignore
@@ -192,7 +189,6 @@ async def setup(bot: zyrox):
 
   await bot.add_cog(Help(bot))
   await bot.add_cog(General(bot))
-  await bot.add_cog(Music(bot))
   await bot.add_cog(Automod(bot))
   await bot.add_cog(Welcomer(bot))
   await bot.add_cog(Fun(bot))
@@ -241,7 +237,6 @@ async def setup(bot: zyrox):
   await bot.add_cog(JoinToCreate(bot))
   await bot.add_cog(Custom(bot))
   await bot.add_cog(Manager247(bot))
-  await bot.add_cog(AlwaysOn(bot))
   await bot.add_cog(StaffDMCog(bot))
   await bot.add_cog(Leveling(bot))
   await bot.add_cog(StickyMessage(bot))
@@ -261,7 +256,6 @@ async def setup(bot: zyrox):
   await bot.add_cog(_general(bot))
   await bot.add_cog(_automod(bot))  
   await bot.add_cog(_moderation(bot))
-  await bot.add_cog(_music(bot))
   await bot.add_cog(_fun(bot))
   await bot.add_cog(_games(bot))
   await bot.add_cog(_ignore(bot))
