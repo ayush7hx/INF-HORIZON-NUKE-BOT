@@ -255,32 +255,33 @@ class Custom(Cog, name="custom"):
     @is_authorized()
     async def purgemember(self, ctx: Context, member: discord.Member, *, duration: str = "8h"):
         """
-        Kisi member ke saare messages server ke har text channel se delete karo time duration ke hisaab se.
-        Mass spam clean karne ke liye useful hai.
+        Kisi member ke messages ko server ke har text channel se delete karo.
+        Koi message-count limit nahi hai. 14 din se purane messages individual delete honge.
         Usage: >purgemember @user 8h
         Usage: >purgemember USER_ID 30m
         Usage: >purgemember @user 1d
+        Usage: >purgemember @user all
         """
-        seconds = _parse_duration(duration)
-        if seconds <= 0:
-            return await ctx.reply(
-                embed=discord.Embed(
-                    description="❌ Invalid duration. Format: `8h`, `30m`, `1d`, `2h30m`",
-                    color=0xFF0000
-                ), mention_author=False
-            )
+        if duration.lower() == "all":
+            cutoff = None
+        else:
+            seconds = _parse_duration(duration)
+            if seconds <= 0:
+                return await ctx.reply(
+                    embed=discord.Embed(
+                        description="❌ Invalid duration. Format: `8h`, `30m`, `1d`, `2h30m`, or `all`",
+                        color=0xFF0000
+                    ), mention_author=False
+                )
+            cutoff = datetime.now(timezone.utc) - timedelta(seconds=seconds)
 
-        if seconds > 14 * 86400:
-            seconds = 14 * 86400
-
-        cutoff = datetime.now(timezone.utc) - timedelta(seconds=seconds)
         status_msg = await ctx.reply(
             embed=discord.Embed(
-                title="🧹 Global Member Purge Started",
+                title="🧹 Unlimited Member Purge Started",
                 description=(
                     f"**Target:** {member.mention} (`{member.id}`)\n"
-                    f"**Duration:** `{duration}` (since <t:{int(cutoff.timestamp())}:R>)\n"
-                    f"**Status:** Channels scan ho rahe hain..."
+                    f"**Duration:** `{duration}`\n"
+                    f"**Status:** Har text channel ke messages scan ho rahe hain..."
                 ),
                 color=0xFF0000
             ), mention_author=False
@@ -289,45 +290,141 @@ class Custom(Cog, name="custom"):
         total_deleted = 0
         channels_checked = 0
         failed_channels = []
-
-        text_channels = [c for c in ctx.guild.text_channels if c.permissions_for(ctx.guild.me).manage_messages and c.permissions_for(ctx.guild.me).read_message_history]
+        text_channels = [
+            c for c in ctx.guild.text_channels
+            if c.permissions_for(ctx.guild.me).manage_messages
+            and c.permissions_for(ctx.guild.me).read_message_history
+        ]
 
         for channel in text_channels:
             channels_checked += 1
             try:
-                def check(msg):
-                    return msg.author.id == member.id and msg.created_at > cutoff
+                channel_deleted = 0
+                history_kwargs = {"limit": None, "before": ctx.message} if channel.id == ctx.channel.id else {"limit": None}
+                if cutoff is not None:
+                    history_kwargs["after"] = cutoff
 
-                deleted = await channel.purge(limit=1000, check=check)
-                total_deleted += len(deleted)
-
-                if channels_checked % 3 == 0 or channels_checked == len(text_channels):
+                async for message in channel.history(**history_kwargs):
+                    if message.author.id != member.id:
+                        continue
                     try:
-                        progress_embed = discord.Embed(
-                            title="🧹 Global Member Purge Running...",
-                            description=(
-                                f"**Target:** {member.mention}\n"
-                                f"**Channels checked:** `{channels_checked}/{len(text_channels)}`\n"
-                                f"**Messages deleted:** `{total_deleted}`\n"
-                                f"**Failed channels:** `{len(failed_channels)}`"
-                            ),
-                            color=0xFF0000
-                        )
-                        await status_msg.edit(embed=progress_embed)
-                    except Exception:
-                        pass
+                        await message.delete()
+                        total_deleted += 1
+                        channel_deleted += 1
+                    except (discord.NotFound, discord.Forbidden):
+                        continue
 
+                    if total_deleted % 50 == 0:
+                        try:
+                            await status_msg.edit(
+                                embed=discord.Embed(
+                                    title="🧹 Unlimited Member Purge Running...",
+                                    description=(
+                                        f"**Target:** {member.mention}\n"
+                                        f"**Channels:** `{channels_checked}/{len(text_channels)}`\n"
+                                        f"**Messages deleted:** `{total_deleted}`\n"
+                                        f"**Current channel:** {channel.mention}"
+                                    ),
+                                    color=0xFF0000
+                                )
+                            )
+                        except Exception:
+                            pass
+
+                if channel_deleted:
+                    await asyncio.sleep(0.2)
             except discord.Forbidden:
                 failed_channels.append(channel.name)
             except Exception as e:
                 failed_channels.append(f"{channel.name} ({e})")
 
         result_embed = discord.Embed(
-            title="✅ Global Member Purge Complete",
+            title="✅ Unlimited Member Purge Complete",
             color=0x00FF00 if total_deleted > 0 else 0xFF0000
         )
         result_embed.add_field(name="🎯 Target", value=f"{member.mention} (`{member.id}`)", inline=False)
         result_embed.add_field(name="⏱️ Duration", value=f"`{duration}`", inline=True)
+        result_embed.add_field(name="🗑️ Deleted", value=f"`{total_deleted}` messages", inline=True)
+        result_embed.add_field(name="📁 Channels", value=f"`{channels_checked}/{len(text_channels)}`", inline=True)
+        if failed_channels:
+            failed_text = ", ".join(str(c) for c in failed_channels[:10])
+            if len(failed_channels) > 10:
+                failed_text += f" (+{len(failed_channels) - 10} more)"
+            result_embed.add_field(name="❌ Failed channels", value=f"```{failed_text}```", inline=False)
+        result_embed.set_footer(text=f"Requested by {ctx.author}", icon_url=ctx.author.display_avatar.url)
+        await status_msg.edit(embed=result_embed)
+
+    @commands.command(name="purgeall", aliases=["clearall", "serverpurge", "nukechat"])
+    @is_authorized()
+    async def purgeall(self, ctx: Context):
+        """
+        Server ke accessible text channels ki puri chat delete karo.
+        Koi message-count limit nahi hai; purane messages individual delete honge.
+        Usage: >purgeall
+        """
+        status_msg = await ctx.reply(
+            embed=discord.Embed(
+                title="⚠️ Unlimited Server Purge Started",
+                description="Accessible text channels ki puri chat delete ki ja rahi hai...",
+                color=0xFF0000
+            ), mention_author=False
+        )
+
+        total_deleted = 0
+        channels_checked = 0
+        failed_channels = []
+        text_channels = [
+            c for c in ctx.guild.text_channels
+            if c.permissions_for(ctx.guild.me).manage_messages
+            and c.permissions_for(ctx.guild.me).read_message_history
+        ]
+
+        for channel in text_channels:
+            channels_checked += 1
+            try:
+                channel_deleted = 0
+                history_kwargs = {"limit": None}
+                if channel.id == ctx.channel.id:
+                    history_kwargs["before"] = ctx.message
+
+                async for message in channel.history(**history_kwargs):
+                    if message.id == status_msg.id:
+                        continue
+                    try:
+                        await message.delete()
+                        total_deleted += 1
+                        channel_deleted += 1
+                    except (discord.NotFound, discord.Forbidden):
+                        continue
+
+                    if total_deleted % 50 == 0:
+                        try:
+                            await status_msg.edit(
+                                embed=discord.Embed(
+                                    title="⚠️ Unlimited Server Purge Running...",
+                                    description=(
+                                        f"**Channels:** `{channels_checked}/{len(text_channels)}`\n"
+                                        f"**Messages deleted:** `{total_deleted}`\n"
+                                        f"**Current channel:** {channel.mention}"
+                                    ),
+                                    color=0xFF0000
+                                )
+                            )
+                        except Exception:
+                            pass
+
+                if channel_deleted:
+                    await asyncio.sleep(0.2)
+            except discord.Forbidden:
+                failed_channels.append(channel.name)
+            except Exception as e:
+                failed_channels.append(f"{channel.name} ({e})")
+
+        result_embed = discord.Embed(
+            title="✅ Unlimited Server Purge Complete",
+            description="Accessible text channels ki chat clear kar di gayi.",
+            color=0x00FF00 if total_deleted > 0 else 0xFF0000
+        )
         result_embed.add_field(name="🗑️ Deleted", value=f"`{total_deleted}` messages", inline=True)
         result_embed.add_field(name="📁 Channels", value=f"`{channels_checked}/{len(text_channels)}`", inline=True)
         if failed_channels:
