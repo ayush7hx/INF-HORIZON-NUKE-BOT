@@ -1,1 +1,1 @@
-web: python CodeX.py
+worker: python CodeX.py
