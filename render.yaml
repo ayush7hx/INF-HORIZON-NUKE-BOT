@@ -1,0 +1,9 @@
+services:
+  - type: worker
+    name: dark-infinite-bot
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python CodeX.py
+    envVars:
+      - key: TOKEN
+        sync: false

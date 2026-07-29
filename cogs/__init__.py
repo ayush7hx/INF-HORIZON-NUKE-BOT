@@ -64,7 +64,6 @@ from .commands.verification import Verification
 from .commands.minecraft import Minecraft
 from .commands.encryption import encryption
 from .commands.calc import calculator
-from .commands.aicode import AICode
 from .commands.botlogs import BotLogs
 from .commands.dmrelay import DmRelay
 from .commands.joindm import joindm
@@ -252,7 +251,6 @@ async def setup(bot: zyrox):
   await bot.add_cog(Youtube(bot))
   await bot.add_cog(AutoNick(bot))
 
-  await bot.add_cog(AICode(bot))
   await bot.add_cog(_antinuke(bot))
   await bot.add_cog(_extra(bot))
   await bot.add_cog(_general(bot))
